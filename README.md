@@ -25,3 +25,9 @@ archive, test on a clean second Mac, and review the embedded payload.
 The app never creates a tunnel automatically: the user creates one in OpenAI
 Platform, pastes its ID and runtime key, then connects it in ChatGPT. See the
 [official Secure MCP Tunnel guide](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels).
+
+## Проверяемая установка 0.2.0
+
+Shared payload contract: private source install/payload.py (server 0.5.17). Build embeds exact allowlist, modes, SHA and source commit in release.json, including runtime_owner/gate, HTTP transport and cycle engine. Universal arm64+x86_64 macOS 13 candidate; final ZIP is ignored by Git and never uploaded by build. Build staging/cache are local under ~/.codex/applications/codex-executor-installer-runtime_part.
+
+GUI shows all 18 checks and never infers workspace connection from a local health check. Setup needs real tunnel initialize/tools/list/challenge echo plus explicit operator workspace confirmation. Pending setup exits 2; only verified setup exits 0. Existing installation uses --plan then guarded upgrade with backup/rollback; waiting runs block updates. See the private source docs/install-macos.md and docs/clean-mac-checklist.md for operational details. No clean macOS VM was available on 2026-12-06; fixtures/local clean-root checks do not confirm a clean Mac. Candidate remains unsigned/unnotarized and is not released.

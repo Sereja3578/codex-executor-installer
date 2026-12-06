@@ -2,7 +2,7 @@
 
 This repository contains the public macOS installer source only. The private,
 canonical Executor source is at
-`/Users/sergey/Library/Mobile Documents/com~apple~CloudDocs/Mac Downloads/Готовые скриптики/mcp/projects/codex-executor`.
+`/Users/sergey/Library/Mobile Documents/com~apple~CloudDocs/Mac Downloads/Готовые скриптики/mcp/codex-executor`.
 Never develop or patch Executor runtime files here. Never copy the private Git
 tree, credentials, local configuration, durable state, logs, or caches here.
 
@@ -21,3 +21,5 @@ Never push a build or source to
 a public remote before confirming its payload exposure and reviewing the exact
 staged diff. Never claim both repositories are synchronized without verifying
 their remotes, commits, and the release manifest.
+
+Installer changes are authorized by the current task. Public source push was explicitly authorized on 2026-12-06; archive/private runtime payload publication and releases remain forbidden. Derivative staging and Swift cache live only under ~/.codex/applications/codex-executor-installer-runtime_part; final candidate only in dist/. Runtime updates use the shared canonical payload contract and official portable installer, never manual edits. All 18 setup gates must pass before success; no clean-Mac claim without actual clean macOS verification.

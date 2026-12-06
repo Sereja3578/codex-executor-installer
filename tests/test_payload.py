@@ -1,0 +1,25 @@
+"""Inspect the actual local archive, not a duplicate build allowlist."""
+import hashlib
+import json
+import plistlib
+import sys
+import zipfile
+from pathlib import Path
+
+archive = Path(__file__).resolve().parents[1] / 'dist/Codex Executor Installer.zip'
+source = Path(sys.argv[1])
+sys.path.insert(0, str(source))
+from install import payload
+with zipfile.ZipFile(archive) as z:
+    root = 'Codex Executor Installer.app/Contents/'
+    release = json.loads(z.read(root + 'Resources/release.json'))
+    actual = {n[len(root+'Resources/Executor/'):] for n in z.namelist()
+              if n.startswith(root+'Resources/Executor/') and not n.endswith('/')}
+    assert actual == set(payload.FILES), actual ^ set(payload.FILES)
+    assert release['payload'] == payload.manifest(source)
+    for name, entry in release['payload']['files'].items():
+        data = z.read(root+'Resources/Executor/'+name)
+        assert hashlib.sha256(data).hexdigest() == entry['sha256'], name
+    assert release['installer_version'] == plistlib.loads(z.read(root+'Info.plist'))['CFBundleShortVersionString']
+    assert not any('/.git/' in n or '/state/' in n or '/secrets/' in n for n in actual)
+    print('PASS: exact allowlist, all SHA, source parity, installer version, no state/secrets')
