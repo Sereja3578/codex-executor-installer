@@ -1,26 +1,25 @@
 # Local installer candidate — 2026-12-06
 
-Installer version: 0.2.0. Embedded server/runtime: 0.5.17.
-Private source commit: `68c6cd15c7f22db9d5641024229212ae6681ce4e`.
-Archive SHA256: `c23480031372c7c9ab9917d70800eba1827286f52e306d3bd7078e075c9cbe60`.
-Payload manifest SHA256: `8c6bc1f0a1b784a6b8ef3263ffa8e8fecea93290ceb81e842617e6b13d642c7b`. Payload schema 2; exact 29-file allowlist.
-Architecture: universal arm64+x86_64; macOS >=13.0.
+Installer version: 0.2.0 (GUI unchanged). Embedded server/runtime: 0.5.18.
+Private source commit: `7e9bb62454e959cbf3f3951a19df4ed2da3c9b3c`.
+Archive SHA256: `f3634f7cff131b34695fd0ddafee6a880d3aa3ab1b7eb53dcf0ea8025a1bd6d6`.
+Payload manifest SHA256: `82aa41d28cbc1aca760bf5600ed06f245beacb9d8aac46a7c9375c95588969da`.
+Universal arm64+x86_64, macOS >=13. Payload schema 2, 29 exact allowlisted files.
 
-Source tests: 261 PASS, 3 skipped; final storage-environment/upgrade subset: 25 PASS.
-GUI Foundation progress test: PASS (18 gates, false success, malformed JSON).
-Actual ZIP inspection: PASS (exact shared allowlist, SHA, source parity and version).
-Live runtime: official --plan/upgrade, healthz/readyz, initialize, remote tools/list
-(39 tools), schemas and challenge probe PASS after Actions refresh. Remote read-only
-run_start/run_wait/run_result PASS; run_cancel verified on a separate owned test run.
-Existing history preserved across service restarts. Fixture upgrade/rollback,
-interruption, repeat invocation and active/waiting guards PASS.
+Source suite: 261 PASS, 3 skips. Targeted wait/routing tests: 36 PASS.
+Native tunnel-client HTTP long-wait regression: PASS, 65.41 seconds; 60000 ms timeout
+then the SAME run completes at attempt 1, with responsive concurrent card reads.
+ZIP allowlist/SHA/source/version parity: PASS. Runtime installed through independent
+official --plan/upgrade with backup; local healthz/readyz/initialize/tools/list/probe PASS.
+Existing Project Init cycle state preserved byte-for-byte. Remote challenge probe PASS;
+fresh remote tools/list/schema and ChatGPT Project Instructions await user Refresh/save.
+The wait protocol is now first in MCP initialize; each run_wait reply supplies an explicit
+continuation/review/checkpoint instruction. Existing assignment recovery does not create a new run.
 
-No clean macOS VM available: fixture/mock and clean local payload-root checks do not
-prove a clean Mac installation. Follow the private source clean-mac-checklist.md.
-Candidate is unsigned/unnotarized and NOT released/distributed. ZIP is Git-ignored;
-private Executor code/state/credentials are not pushed to this public source repo.
-No repository visibility change, package publication or GitHub release performed.
+Cloud ChatGPT project settings were not edited: connector has no such method and Computer
+Use refused com.openai.codex. Ready-to-paste instructions are stored in canonical private docs.
+No claim is made that a real target ChatGPT model has completed a long-wait trial after this update.
 
-Workspace setup completion remains gated on explicit operator selection/confirmation;
-real tunnel transport and remote schemas have independently passed. Native alias
-inventory may retain stopped-manager metadata; the LaunchAgent is the verified owner.
+Candidate remains unsigned/unnotarized; no clean macOS VM test or release. Archive is Git-ignored.
+Public repository contains installer source/provenance only, not private payload/state/credentials.
+No package/release publication or repository visibility changes.
