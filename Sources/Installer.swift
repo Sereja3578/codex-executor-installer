@@ -45,21 +45,6 @@ private func codexPath() -> String? {
                      "/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex"])
 }
 
-private func tunnelClientPath() -> String? {
-    firstExecutable([NSHomeDirectory() + "/.codex/bin/tunnel-client", "/opt/homebrew/bin/tunnel-client", "/usr/local/bin/tunnel-client"])
-}
-
-private func tunnelClientSupported() -> Bool {
-    guard let path = tunnelClientPath() else { return false }
-    let result = command(path, ["--version"])
-    guard result.code == 0 else { return false }
-    let pattern = #"\b(\d+)\.(\d+)\.(\d+)\b"#
-    guard let match = result.output.range(of: pattern, options: .regularExpression) else { return false }
-    let components = result.output[match].split(separator: ".").compactMap { Int($0) }
-    guard components.count == 3 else { return false }
-    return components.lexicographicallyPrecedes([0, 0, 16]) == false
-}
-
 private func openInBrowser(_ address: String) {
     guard let url = URL(string: address) else { return }
     NSWorkspace.shared.open(url)
@@ -234,20 +219,27 @@ struct InstallerView: View {
         status = "Проверяю установленные компоненты…"
         DispatchQueue.global(qos: .userInitiated).async {
             let brew = brewPath() != nil
-            let python = pythonPath() != nil
+            let python = pythonPath()
             let codex = codexPath()
-            let tunnel = tunnelClientSupported()
+            let tunnel: Bool
+            if let python, let source = resources {
+                tunnel = command(python, ["-B", pinnedResolver(source), "resolve", "--consumer", "executor"]).code == 0
+            } else {
+                tunnel = false
+            }
             let signedIn = codex.map { command($0, ["login", "status"]).code == 0 } ?? false
             DispatchQueue.main.async {
                 hasBrew = brew
-                hasPython = python
+                hasPython = python != nil
                 hasCodex = codex != nil
                 hasTunnelClient = tunnel
                 codexSignedIn = signedIn
                 keySaved = keychainHasKey()
-                status = python && codex != nil && tunnel && signedIn
-                    ? "Mac подготовлен. Теперь укажите отдельный туннель и сохраните его ключ."
-                    : "Есть недостающие компоненты или требуется вход в Codex. Установите их и повторите проверку."
+                if python != nil && codex != nil && tunnel && signedIn {
+                    status = "Mac подготовлен. Теперь укажите отдельный туннель и сохраните его ключ."
+                } else {
+                    status = "Есть недостающие компоненты или требуется вход в Codex. Установите их и повторите проверку."
+                }
                 busy = false
             }
         }
@@ -260,6 +252,10 @@ struct InstallerView: View {
         alert.addButton(withTitle: "Продолжить")
         alert.addButton(withTitle: "Отмена")
         return alert.runModal() == .alertFirstButtonReturn
+    }
+
+    private func pinnedResolver(_ source: URL) -> String {
+        source.appendingPathComponent("install/tunnel-client-local/tunnel_dependency.py").path
     }
 
     private func installDependencies() {
@@ -283,7 +279,13 @@ struct InstallerView: View {
         lines.append("if [ ! -x \"$BREW\" ]; then BREW=/usr/local/bin/brew; fi")
         lines.append("if [ ! -x \"$BREW\" ]; then echo 'Homebrew installation failed'; exit 1; fi")
         if needsPython { lines.append("\"$BREW\" install python@3.13") }
-        if needsTunnel { lines.append("\"$BREW\" upgrade openai/tools/tunnel-client || \"$BREW\" install openai/tools/tunnel-client") }
+        if needsTunnel, let source = resources {
+            let resolver = "'" + pinnedResolver(source).replacingOccurrences(of: "'", with: "'\\''") + "'"
+            lines.append("export PATH=\"$(dirname \"$BREW\"):$PATH\"")
+            lines.append("\"$BREW\" install gh go")
+            lines.append("gh auth status --hostname github.com || gh auth login --hostname github.com")
+            lines.append("python3 -B \(resolver) resolve --consumer executor --allow-network")
+        }
         if needsCodex { lines.append("\"$BREW\" install --cask codex") }
         status = launchTerminalTask(lines)
             ? "Команды открыты в Terminal. После их завершения нажмите «Проверить Mac»."
@@ -312,7 +314,7 @@ struct InstallerView: View {
 
     private func installExecutor() {
         guard let python = pythonPath(), let codex = codexPath(),
-              let tunnel = tunnelClientPath(), let source = resources else { return }
+              let source = resources else { return }
         let script = source.appendingPathComponent("install/portable.py").path
         guard FileManager.default.fileExists(atPath: script) else {
             status = "Установочный пакет неполон: отсутствует portable.py."
@@ -324,7 +326,7 @@ struct InstallerView: View {
         let id = tunnelID
         DispatchQueue.global(qos: .userInitiated).async {
             let result = command(python, [script, "install", "--tunnel-id", id,
-                                          "--tunnel-client", tunnel, "--codex-cli", codex,
+                                          "--codex-cli", codex,
                                           "--python-executable", python])
             DispatchQueue.main.async {
                 status = result.code == 0

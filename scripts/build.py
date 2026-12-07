@@ -37,11 +37,7 @@ def build(source):
         embedded = contents / "Resources/Executor"
         executable = contents / "MacOS/Codex Executor Installer"
         executable.parent.mkdir(parents=True)
-        for name in payload.FILES:
-            target = embedded / name
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(source / name, target)
-        assert not payload.verify(embedded, expected)
+        payload.copy(source, embedded)
         swift_sources = [str(project / "Sources" / f) for f in ("Installer.swift", "SetupProgress.swift")]
         arch_bins = []
         for arch in ("arm64", "x86_64"):

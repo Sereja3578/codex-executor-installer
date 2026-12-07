@@ -1,3 +1,20 @@
+# Local installer candidate — stage 3, 2026-12-07
+
+Installer 0.2.2, Executor 0.5.20,
+payload schema 3, universal arm64/x86_64.
+Private source commit `a2d559925e85c358d6bb0941e5e25a4cfb03a9eb`.
+Archive SHA-256 `be534638d9a3e5f7efda1110ae526b5cbf59244833c246163ff8d69aea929352`.
+Payload contract SHA-256 `7fd72814de69082d5e3443d14381e4b84b691cad90cc7d48a983b385ca72a2af`.
+
+Includes the resolver and lock for the private v0.0.18-stage2 source
+package. Verified clean-directory private download and offline cache
+reuse on macOS arm64. Portable installer tests passed, including simulated
+LaunchAgent rollback. The native candidate is local and unsigned. New
+GUI installation on a separate clean Mac and hosted stage2 activation
+remain pending. The live Executor continues serving its existing pin.
+
+---
+
 # Local installer candidate — 2026-12-06
 
 Installer 0.2.2, runtime/server 0.5.20. Private source commit `8f6c56c15b0cbe6d7adda5996d6a042822dd0802`.
