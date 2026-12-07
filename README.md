@@ -35,3 +35,7 @@ GUI shows all 18 checks and never infers workspace connection from a local healt
 ### Executor execution policy
 
 Installer 0.2.1 embeds MCP runtime 0.5.19. The local installation owns the Codex CLI sandbox default: `danger-full-access`. ChatGPT Chat/Work permissions are not inherited. The portable installer exposes `--default-sandbox`; upgrades preserve an existing explicit setting. Normal MCP runs omit `sandbox`, and explicit user-requested restrictions remain honored. This does not grant root, macOS Privacy permissions, or consent for external side effects. Worker/cycle confirmation gates remain separate.
+
+### Checkpoint reply policy (0.2.2 / runtime 0.5.20)
+
+An existing installation can opt in with official `upgrade --answer-policy controller-relay --plan`, then the same command without `--plan`. This trusts the controlling ChatGPT agent to relay explicit user replies; it does not independently authenticate human origin. `verified-host` remains closed without a trusted host channel. The selected mode is saved, preserved across ordinary upgrades, and rolled back with the installation backup. Reply validation binds current checkpoints/actions and exact retry receipts. Full access alone never consumes a checkpoint.
