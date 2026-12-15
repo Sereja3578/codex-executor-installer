@@ -3,16 +3,21 @@
 Installer 0.3.0 embeds Codex Executor 1.0.0-dev, payload schema 4.
 The archive supports macOS on Apple Silicon and Intel.
 
-- Source revision `447e32af16429ddfbe7de760ac02af157f41a2ce`
-- Equivalent Executor tree in the private verification branch `d348ccba55fb6c4c1d9331f422e480f5e6b625ff`
-- Archive SHA-256 `7e8d78977b528559c130d4257b71f22710d40589f719ff3b8b923918e2b897cb`
-- Payload contract SHA-256 `39e4a59b04fe34b2283837d27ee5a302c09b67d0e51e120fdf277ce265c1a4ca`
+- Source revision `85c1eddf20e7bb3292e0408ba17b47da80cdff86`
+- Equivalent Executor tree in the private verification branch `770a1900ca740e179c1ea1e171f157690ee99ee3`
+- Archive SHA-256 `65276e554f5bb6603cdb7a1ed155eb011912d17ba37f236da86df44ba5a534bc`
+- Payload contract SHA-256 `2a87c0b5ec8f7ea6910636e8feb3004e8f1855db0acc58f0ac06c3a4b2dc0876`
 
 Verified the archive allowlist, every payload hash, provenance, and both Mach-O
 architectures. The extracted package produced a fresh-install plan in a temporary
 home. The package also updated the existing v1 service and preserved its tunnel.
 The new service passed local MCP readiness and matched the packaged manifest. The
 rollback plan accepted the verified backup of the previous installation.
+
+In ChatGPT, refreshing the existing app exposed the updated settings card.
+A new test task displayed the weekly budget question and was cancelled at stage
+zero without a worker or commands. An isolated Chrome test with synthetic quota
+advanced to stage two on the original budget and confirmed the stop at 2%.
 
 The archive is an unsigned, unnotarized local candidate. A separate clean Mac
 installation and a public binary release require separate verification.
