@@ -3,9 +3,9 @@
 Installer 0.3.0 embeds Codex Executor 1.0.0-dev, payload schema 4.
 The archive is universal arm64/x86_64.
 
-- Private source revision `ba6700f512284eb2edabe77ca87128beb39b5a86`
-- Archive SHA-256 `381290f6d7dcab80d0f251d6840a445213718284ddb534c9ce043ad930850d43`
-- Payload contract SHA-256 `0fea3a627bb27563d314df08722736bd0e1acea01c1e446b6e2be6cea0fab43d`
+- Private source revision `d9ac2007b21cb15143278832702a56985600d0d2`
+- Archive SHA-256 `a2863e8ebf5b1434967d5188c7d68e553990550096dcf6aa7ce06e0ae0f12d7b`
+- Payload contract SHA-256 `4e0b30395678a2d93ddfed1f6f28fae81be08c9916a42cb9280f3f161cee9978`
 
 Verified the exact archive inventory, the manifest and hashes against the
 canonical source, both binary architectures and the extracted package’s
