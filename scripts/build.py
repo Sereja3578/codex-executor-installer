@@ -27,7 +27,7 @@ def build(source):
     os.environ.update({key: str(runtime / "temp") for key in ("TMPDIR", "TMP", "TEMP")})
     sys.path.insert(0, str(source))
     from install import payload
-    expected = payload.manifest(source)
+    expected = payload.manifest(source, v1=True)
     dist = project / "dist"
     dist.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="candidate-", dir=runtime / "temp") as temp:
@@ -37,27 +37,23 @@ def build(source):
         embedded = contents / "Resources/Executor"
         executable = contents / "MacOS/Codex Executor Installer"
         executable.parent.mkdir(parents=True)
-        for name in payload.FILES:
-            target = embedded / name
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(source / name, target)
-        assert not payload.verify(embedded, expected)
-        swift_sources = [str(project / "Sources" / f) for f in ("Installer.swift", "SetupProgress.swift")]
+        payload.copy(source, embedded, v1=True)
+        swift_source = project / "Sources/Installer.swift"
         arch_bins = []
         for arch in ("arm64", "x86_64"):
             binary = stage / arch
             subprocess.run(["xcrun", "swiftc", "-parse-as-library", "-O", "-target", arch + "-apple-macos13.0",
                 "-module-cache-path", str(runtime / "build/module-cache"), "-framework", "AppKit",
-                "-framework", "Security", "-framework", "SwiftUI", *swift_sources, "-o", str(binary)], check=True)
+                "-framework", "Security", "-framework", "SwiftUI", str(swift_source), "-o", str(binary)], check=True)
             arch_bins.append(str(binary))
         subprocess.run(["/usr/bin/lipo", "-create", *arch_bins, "-output", str(executable)], check=True)
         shutil.copy2(project / "Resources/Info.plist", contents / "Info.plist")
         info = plistlib.loads((contents / "Info.plist").read_bytes())
-        tracked = subprocess.run(["git", "-C", str(source), "ls-files", "--error-unmatch", "server.py"], capture_output=True).returncode == 0
+        tracked = subprocess.run(["git", "-C", str(source), "ls-files", "--error-unmatch", "executor/mcp_server.py"], capture_output=True).returncode == 0
         clean = not run("git", "-C", str(source), "status", "--porcelain", "--", ".")
         release = {"source_commit": run("git", "-C", str(source), "rev-parse", "HEAD") if tracked and clean else "uncommitted",
             "source_payload_sha256": hashlib.sha256(json.dumps(expected, sort_keys=True).encode()).hexdigest(),
-            "payload_schema": payload.PAYLOAD_SCHEMA, "server_version": payload.SERVER_VERSION,
+            "payload_schema": expected["schema"], "server_version": expected["server_version"],
             "installer_version": info["CFBundleShortVersionString"], "payload": expected,
             "architectures": ["arm64", "x86_64"], "distribution": "unsigned local candidate; not clean-Mac verified"}
         (contents / "Resources/release.json").write_text(json.dumps(release, indent=2) + "\n")

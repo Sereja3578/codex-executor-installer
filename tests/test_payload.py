@@ -15,8 +15,11 @@ with zipfile.ZipFile(archive) as z:
     release = json.loads(z.read(root + 'Resources/release.json'))
     actual = {n[len(root+'Resources/Executor/'):] for n in z.namelist()
               if n.startswith(root+'Resources/Executor/') and not n.endswith('/')}
-    assert actual == set(payload.FILES), actual ^ set(payload.FILES)
-    assert release['payload'] == payload.manifest(source)
+    expected = payload.manifest(source, v1=True)
+    assert actual == set(expected['files']) | {'payload-manifest.json'}
+    assert release['payload'] == expected == json.loads(z.read(root + 'Resources/Executor/payload-manifest.json'))
+    assert release['payload_schema'] == expected['schema']
+    assert release['server_version'] == expected['server_version']
     for name, entry in release['payload']['files'].items():
         data = z.read(root+'Resources/Executor/'+name)
         assert hashlib.sha256(data).hexdigest() == entry['sha256'], name

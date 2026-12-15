@@ -1,41 +1,39 @@
-# Codex Executor Installer
+# Codex Executor installer for macOS
 
-This public repository contains the source of a local macOS setup application.
-It is **not** the Codex Executor runtime source. The runtime payload is supplied
-from a separate private checkout when building a release. The resulting app
-contains Python runtime source files and must be treated as inspectable by
-recipients, even though the source Git repository stays private.
+This repository holds the Swift installer. The canonical Executor source is in
+the separate private source repository. The installer embeds the v1 payload
+from that source and runs its existing guarded transactions.
 
-The app guides a user through Homebrew dependencies, a separate OpenAI tunnel,
-secure runtime-key storage in macOS Keychain, service setup and local health
-checks. macOS file permissions and account sign-in always require the user's
-own action. It does not bypass Gatekeeper or grant Full Disk Access itself.
-
-Build from the canonical private source with:
+Build a local candidate with:
 
 ```sh
 ./scripts/build.sh /absolute/path/to/private/codex-executor
+python3 -B tests/test_payload.py /absolute/path/to/private/codex-executor
 ```
 
-The only release candidate is `dist/Codex Executor Installer.zip` in this
-repository. A local, unsigned build is **not** ready for distribution. Before
-publishing, sign with a Developer ID Application certificate, notarize the
-archive, test on a clean second Mac, and review the embedded payload.
+The build is universal for Apple Silicon and Intel, with macOS 13 or later.
+The archive is `dist/Codex Executor Installer.zip`. It contains a versioned
+payload manifest and the source commit. Temporary build files stay in the
+registered installer runtime. [Local build record](BUILD_STATUS.md).
 
-The app never creates a tunnel automatically: the user creates one in OpenAI
-Platform, pastes its ID and runtime key, then connects it in ChatGPT. See the
-[official Secure MCP Tunnel guide](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels).
+## Install or update
 
-## Проверяемая установка 0.2.0
+- For a new installation, check the prerequisites, enter your own tunnel ID,
+  save its runtime key in Keychain, and choose an existing workspace. To run
+  tasks, supply the reviewed operator policy. Without a policy the service
+  can verify its connection and retains the execution gate.
+- For an existing 0.5 installation, select the workspace and use the migration
+  action. It reuses the tunnel and archives the previous installation.
+  Active or resumable work blocks migration.
+- For an existing v1 installation, use **Update v1**. The operation preserves
+  your tasks, tunnel and settings. To restore an installation, select the
+  corresponding transaction in the registered Executor backups. The
+  installer checks the transaction before making changes.
+- Verify the local MCP and tunnel health. Refresh the tools in the ChatGPT
+  connection and call `executor_status` in the intended chat. For Codex CLI,
+  use the installer’s dedicated profile action and verify with
+  `codex -p codex-executor mcp list`.
 
-Shared payload contract: private source install/payload.py (server 0.5.17). Build embeds exact allowlist, modes, SHA and source commit in release.json, including runtime_owner/gate, HTTP transport and cycle engine. Universal arm64+x86_64 macOS 13 candidate; final ZIP is ignored by Git and never uploaded by build. Build staging/cache are local under ~/.codex/applications/codex-executor-installer-runtime_part.
-
-GUI shows all 18 checks and never infers workspace connection from a local health check. Setup needs real tunnel initialize/tools/list/challenge echo plus explicit operator workspace confirmation. Pending setup exits 2; only verified setup exits 0. Existing installation uses --plan then guarded upgrade with backup/rollback; waiting runs block updates. See the private source docs/install-macos.md and docs/clean-mac-checklist.md for operational details. No clean macOS VM was available on 2026-12-06; fixtures/local clean-root checks do not confirm a clean Mac. Candidate remains unsigned/unnotarized and is not released.
-
-### Executor execution policy
-
-Installer 0.2.1 embeds MCP runtime 0.5.19. The local installation owns the Codex CLI sandbox default: `danger-full-access`. ChatGPT Chat/Work permissions are not inherited. The portable installer exposes `--default-sandbox`; upgrades preserve an existing explicit setting. Normal MCP runs omit `sandbox`, and explicit user-requested restrictions remain honored. This does not grant root, macOS Privacy permissions, or consent for external side effects. Worker/cycle confirmation gates remain separate.
-
-### Checkpoint reply policy (0.2.2 / runtime 0.5.20)
-
-An existing installation can opt in with official `upgrade --answer-policy controller-relay --plan`, then the same command without `--plan`. This trusts the controlling ChatGPT agent to relay explicit user replies; it does not independently authenticate human origin. `verified-host` remains closed without a trusted host channel. The selected mode is saved, preserved across ordinary upgrades, and rolled back with the installation backup. Reply validation binds current checkpoints/actions and exact retry receipts. Full access alone never consumes a checkpoint.
+The local unsigned archive requires Developer ID signing, notarization and
+verification on a separate clean Mac before distribution. Do not publish
+the bundled private payload without the owner’s authorization.
