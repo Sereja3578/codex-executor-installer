@@ -1,3 +1,24 @@
+# Local installer candidate
+
+Installer 0.3.0 embeds Codex Executor 1.0.0-dev, payload schema 4.
+The archive is universal arm64/x86_64.
+
+- Private source revision `5372199abe989f2cdde24d7a365f2962c9b9815b`
+- Archive SHA-256 `057d043cf508de71f2b01a2849e33ccc0f57541a131b9a35a594cdf484a553b7`
+- Payload contract SHA-256 `a497218f8afebe9915d86ccc0e535239506fa9c7a5b62ca3b9b6e25b13757c66`
+
+Verified the exact archive inventory, the manifest and hashes against the
+canonical source, both binary architectures and the extracted package’s
+clean-install plan in a temporary home. The packaged 0.5 migration plan
+preserved the fixture tunnel and service. The packaged v1 update and restore plans
+matched the installed tunnel and the existing recovery transaction. The packaged
+local MCP and tunnel health check passed against the current Mac service.
+
+This build is local, unsigned and unnotarized. A clean Mac installation and
+publication require separate verification and authorization.
+
+---
+
 # Local installer candidate — stage 3, 2026-12-07
 
 Installer 0.2.2, Executor 0.5.20,

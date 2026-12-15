@@ -1,9 +1,10 @@
 import AppKit
 import Security
+import UniformTypeIdentifiers
 import SwiftUI
 
 private let keychainService = "openai-tunnel-client-codex-executor"
-private let tunnelPattern = try! NSRegularExpression(pattern: "^tunnel_[a-z0-9_]{20,100}$")
+private let tunnelPattern = try! NSRegularExpression(pattern: "^tunnel_[A-Za-z0-9_-]{20,100}$")
 
 private struct CommandResult {
     let code: Int32
@@ -104,10 +105,21 @@ struct InstallerView: View {
     @State private var hasTunnelClient = false
     @State private var codexSignedIn = false
     @State private var keySaved = false
-    @State private var workspaceID = ""
-    @State private var verificationChecks: [String: Bool] = [:]
-    @State private var verificationChallenge = ""
-    @State private var setupComplete = false
+    @State private var workspace: URL?
+    @State private var operatorPolicy: URL?
+    @State private var localReady = false
+
+    private var stateRoot: URL {
+        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".codex/state", isDirectory: true)
+    }
+
+    private var hasV1: Bool {
+        FileManager.default.fileExists(atPath: stateRoot.appendingPathComponent("codex-executor-v1/installation.json").path)
+    }
+
+    private var hasLegacy: Bool {
+        FileManager.default.fileExists(atPath: stateRoot.appendingPathComponent("codex-executor/installation.json").path)
+    }
 
     private var resources: URL? {
         Bundle.main.resourceURL?.appendingPathComponent("Executor", isDirectory: true)
@@ -142,33 +154,47 @@ struct InstallerView: View {
                     }.frame(maxWidth: .infinity, alignment: .leading)
                 }
 
-                GroupBox("2. Личный туннель") {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("Если отдельного туннеля ещё нет, создайте его в OpenAI Platform → Settings → Organization → Tunnels. Укажите организацию и нужный ChatGPT workspace. Для запуска ключу нужны Tunnels Read + Use.")
-                        Button("Открыть создание туннеля", action: { openInBrowser("https://platform.openai.com/settings/organization/tunnels") })
-                        Text("Скопируйте Tunnel ID в поле ниже. Отдельно создайте runtime API key и вставьте его только в защищённое поле. Пока ID, ключ и workspace не проверены, установка не завершена.")
-                        Button("Открыть инструкцию OpenAI", action: {
-                            openInBrowser("https://developers.openai.com/api/docs/guides/secure-mcp-tunnels")
-                        })
-                        TextField("Tunnel ID: tunnel_…", text: $tunnelID)
-                            .textFieldStyle(.roundedBorder)
-                        SecureField("Runtime key", text: $runtimeKey)
-                            .textFieldStyle(.roundedBorder)
-                        Text("Ключ в Связке ключей: \(mark(keySaved))")
-                        Button("Сохранить ключ в Связке ключей", action: storeRuntimeKey)
-                            .disabled(runtimeKey.isEmpty || busy)
-                    }.frame(maxWidth: .infinity, alignment: .leading)
+                if !hasV1 && !hasLegacy {
+                    GroupBox("2. Личный туннель") {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text("Если отдельного туннеля ещё нет, создайте его в OpenAI Platform → Settings → Organization → Tunnels. Укажите организацию и нужный ChatGPT workspace. Для запуска ключу нужны Tunnels Read + Use.")
+                            Button("Открыть создание туннеля", action: { openInBrowser("https://platform.openai.com/settings/organization/tunnels") })
+                            Text("Скопируйте Tunnel ID в поле ниже. Отдельно создайте runtime API key и вставьте его только в защищённое поле. Пока ID, ключ и workspace не проверены, установка не завершена.")
+                            Button("Открыть инструкцию OpenAI", action: {
+                                openInBrowser("https://developers.openai.com/api/docs/guides/secure-mcp-tunnels")
+                            })
+                            TextField("Tunnel ID: tunnel_…", text: $tunnelID)
+                                .textFieldStyle(.roundedBorder)
+                            SecureField("Runtime key", text: $runtimeKey)
+                                .textFieldStyle(.roundedBorder)
+                            Text("Ключ в Связке ключей: \(mark(keySaved))")
+                            Button("Сохранить ключ в Связке ключей", action: storeRuntimeKey)
+                                .disabled(runtimeKey.isEmpty || busy)
+                        }.frame(maxWidth: .infinity, alignment: .leading)
+                    }
                 }
 
                 GroupBox("3. Установить и проверить") {
                     VStack(alignment: .leading, spacing: 10) {
-                        Button("Установить Executor", action: installExecutor)
-                            .disabled(busy || !readyToInstall)
-                        HStack {
-                            Button("Исправить автозапуск", action: repairService).disabled(busy)
-                            Button("Обновить Executor", action: upgradeExecutor).disabled(busy)
+                        if !hasV1 {
+                            Button(hasLegacy ? "Перейти с 0.5 на v1" : "Установить Executor v1", action: installExecutor)
+                                .disabled(busy || !readyToInstall)
                         }
-                        Button("Проверить службу", action: checkService).disabled(busy)
+                        HStack {
+                            if !hasV1 {
+                                Button("Выбрать рабочую папку", action: chooseWorkspace).disabled(busy)
+                                Button("Указать политику владельца", action: choosePolicy).disabled(busy)
+                            } else {
+                                Button("Обновить v1", action: upgradeExecutor).disabled(busy)
+                            }
+                            Button("Вернуть предыдущую установку", action: restoreExecutor).disabled(busy || !hasV1)
+                        }
+                        if !hasV1 {
+                            Text(workspace?.path ?? "Рабочая папка ещё не выбрана.")
+                            Text(operatorPolicy?.path ?? "Политика владельца необязательна для установки. Без неё выполнение задач остаётся закрытым до настройки владельцем.")
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                        Button("Проверить службу", action: checkService).disabled(busy || !hasV1)
                         Text("Для работы с защищёнными папками macOS может попросить отдельное разрешение. Полный доступ к диску для обычной установки не нужен.")
                             .font(.caption).foregroundStyle(.secondary)
                         Button("Открыть настройки доступа к диску", action: {
@@ -177,23 +203,15 @@ struct InstallerView: View {
                     }.frame(maxWidth: .infinity, alignment: .leading)
                 }
 
-                GroupBox("4. Подключить в ChatGPT") {
+                GroupBox("4. Подключить к клиентам") {
                     VStack(alignment: .leading, spacing: 8) {
-                        TextField("Нужный ChatGPT workspace: ID или точное название", text: $workspaceID).textFieldStyle(.roundedBorder)
-                        Text("Откройте указанный workspace в ChatGPT → Plugins → Add custom MCP server → Tunnel. Выберите тот же Tunnel ID. Подключение к Platform organization само по себе не означает подключение к workspace.")
-                        Text("После подключения или Refresh tools выполните initialize, tools/list и probe_connection с приведённой контрольной строкой. Установщик проверяет реальные ответы через tunnel-client отдельно от локального doctor.")
-                        if !verificationChallenge.isEmpty {
-                            Text(verificationChallenge).font(.system(.caption, design: .monospaced)).textSelection(.enabled)
-                        }
-                        Button("Проверить подключение и этапы", action: checkService).disabled(busy)
-                        Button("Подтверждаю вызов в указанном workspace", action: confirmWorkspace).disabled(busy || workspaceID.isEmpty || verificationChecks["remote_transport"] != true)
-                        Text(setupComplete ? "Установка завершена и проверена" : "Установка ещё не завершена: ожидаются все подтверждения.").bold()
-                        ForEach(Array(SetupProgress.steps.enumerated()), id: \.offset) { index, item in
-                            Text("\(index + 1). \(verificationChecks[item.key] == true ? "✓" : "—") \(item.title)")
-                        }
-                        Button("Открыть инструкцию подключения", action: {
-                            openInBrowser("https://developers.openai.com/api/docs/guides/custom-mcp-server")
+                        Text(localReady ? "Служба на этом Mac отвечает. Подключение в ChatGPT проверяется отдельно." :
+                            "Сначала проверьте локальную службу.")
+                        Text("В настройках приложений ChatGPT подключите этот же туннель или обновите его инструменты. Откройте карточку Executor в нужном чате и вызовите executor_status.")
+                        Button("Открыть ChatGPT", action: {
+                            openInBrowser("https://chatgpt.com/")
                         })
+                        Button("Подключить профиль в Codex", action: connectCodex).disabled(busy || !hasV1)
                     }.frame(maxWidth: .infinity, alignment: .leading)
                 }
 
@@ -209,7 +227,8 @@ struct InstallerView: View {
     }
 
     private var readyToInstall: Bool {
-        hasPython && hasCodex && hasTunnelClient && codexSignedIn && keySaved && validTunnelID
+        workspace != nil && hasPython && hasCodex && hasTunnelClient && codexSignedIn &&
+            (hasLegacy || (keySaved && validTunnelID))
     }
 
     private func mark(_ value: Bool) -> String { value ? "✓" : "—" }
@@ -236,7 +255,9 @@ struct InstallerView: View {
                 codexSignedIn = signedIn
                 keySaved = keychainHasKey()
                 if python != nil && codex != nil && tunnel && signedIn {
-                    status = "Mac подготовлен. Теперь укажите отдельный туннель и сохраните его ключ."
+                    status = hasV1 || hasLegacy
+                        ? "Mac подготовлен. Обновление использует действующий туннель и сохраняет его ключ."
+                        : "Mac подготовлен. Укажите отдельный туннель, сохраните ключ и выберите рабочую папку."
                 } else {
                     status = "Есть недостающие компоненты или требуется вход в Codex. Установите их и повторите проверку."
                 }
@@ -312,101 +333,117 @@ struct InstallerView: View {
         }
     }
 
+    private func chooseWorkspace() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.prompt = "Выбрать"
+        if panel.runModal() == .OK { workspace = panel.url?.resolvingSymlinksInPath() }
+    }
+
+    private func choosePolicy() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.json]
+        panel.prompt = "Выбрать"
+        if panel.runModal() == .OK { operatorPolicy = panel.url?.resolvingSymlinksInPath() }
+    }
+
     private func installExecutor() {
-        guard let python = pythonPath(), let codex = codexPath(),
-              let source = resources else { return }
-        let script = source.appendingPathComponent("install/portable.py").path
-        guard FileManager.default.fileExists(atPath: script) else {
-            status = "Установочный пакет неполон: отсутствует portable.py."
-            return
-        }
-        guard confirm("Установить Codex Executor?", "Будут созданы локальная рабочая копия и одна служба автозапуска этого пользователя. Существующая установка не перезаписывается.") else { return }
-        busy = true
-        status = "Устанавливаю Executor…"
-        let id = tunnelID
-        DispatchQueue.global(qos: .userInitiated).async {
-            let result = command(python, [script, "install", "--tunnel-id", id,
-                                          "--codex-cli", codex,
-                                          "--python-executable", python])
-            DispatchQueue.main.async {
-                status = result.code == 0
-                    ? "Требуется действие пользователя. Runtime подготовлен; установка ещё не завершена. Проверьте службу и подключение в workspace."
-                    : "Установка не завершена (код \(result.code)): \(result.output.prefix(1000))"
-                busy = false
-            }
-        }
-    }
-
-    private func checkService() { inspectSetup(confirmWorkspace: false) }
-
-    private func confirmWorkspace() {
-        guard verificationChecks["remote_transport"] == true,
-              confirm("Подтвердить workspace?", "Я выполнил контрольный MCP-вызов в workspace «\(workspaceID)». Удалённый handshake уже проверен установщиком. Это не подтверждает какие-либо задачи Executor.") else { return }
-        inspectSetup(confirmWorkspace: true)
-    }
-
-    private func inspectSetup(confirmWorkspace: Bool) {
-        guard let python = pythonPath(), let source = resources else {
-            status = "Установка заблокирована: Python или payload не найден."; return
-        }
-        busy = true; status = "Проверяю все этапы установки…"
-        let script = source.appendingPathComponent("install/portable.py").path
-        let workspace = workspaceID
-        DispatchQueue.global(qos: .userInitiated).async {
-            var arguments = [script, "doctor", "--json"]
-            if !workspace.isEmpty { arguments += ["--workspace-id", workspace] }
-            if confirmWorkspace { arguments.append("--confirm-workspace") }
-            let result = command(python, arguments)
-            let report = SetupProgress.decode(result.output)
-            DispatchQueue.main.async {
-                setupComplete = report?.complete ?? false
-                verificationChecks = report?.checks ?? [:]
-                verificationChallenge = report?.challenge ?? ""
-                status = report?.label ?? "Установка заблокирована: \(result.output.prefix(1000))"
-                busy = false
-            }
-        }
-    }
-
-    private func repairService() {
-        runMaintenance("repair", title: "Исправить автозапуск?",
-                       explanation: "Будет зарегистрирована уже установленная служба. Код и история задач не заменяются.")
+        guard let workspace, let codex = codexPath() else { return }
+        var options = ["--workspace", workspace.path, "--codex-cli", codex]
+        if !hasLegacy { options += ["--fresh", "--tunnel-id", tunnelID] }
+        if let operatorPolicy { options += ["--setup-policy", operatorPolicy.path] }
+        runTransaction(preflight: ["plan-v1"] + options, apply: ["apply-v1"] + options,
+            title: hasLegacy ? "Перейти на Executor v1?" : "Установить Executor v1?",
+            explanation: hasLegacy
+                ? "Установщик проверит прежнюю службу, сохранит историю и переключит существующий туннель. Активные задания блокируют переход."
+                : "Установщик создаст службу этого пользователя и подключит указанный туннель.")
     }
 
     private func upgradeExecutor() {
-        runMaintenance("upgrade", title: "Обновить Executor?",
-                       explanation: "Обновление остановится, если есть незавершённые задачи. Старый код будет сохранён отдельно для отката; история задач не удаляется.")
+        runTransaction(preflight: ["update-v1", "--plan"], apply: ["update-v1"],
+            title: "Обновить Executor v1?",
+            explanation: "Установщик сохранит установленный пакет для отката. Настройки, история и туннель сохраняются.")
     }
 
-    private func runMaintenance(_ action: String, title: String, explanation: String) {
-        guard let python = pythonPath(), let source = resources else {
-            status = "Python или установочный пакет не найден."
+    private func restoreExecutor() {
+        let panel = NSOpenPanel()
+        panel.directoryURL = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(
+            ".codex/mcp-servers/codex-executor-runtime_part/backups", isDirectory: true)
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.prompt = "Выбрать резервную копию"
+        guard panel.runModal() == .OK, let folder = panel.url else { return }
+        let action: [String]
+        if folder.lastPathComponent.hasPrefix("v1-update-") {
+            action = ["update-v1", "--restore", folder.path]
+        } else if folder.lastPathComponent.hasPrefix("v1-switch-") {
+            action = ["rollback-v1", "--transaction", folder.path]
+        } else {
+            status = "Выберите папку транзакции обновления или перехода v1."
             return
         }
-        guard confirm(title, explanation) else { return }
+        runTransaction(preflight: action + ["--plan"], apply: action,
+            title: "Вернуть предыдущую установку?",
+            explanation: "Будет использована выбранная проверенная резервная копия. История заданий сохранится.")
+    }
+
+    private func connectCodex() {
+        runTransaction(preflight: ["connect-codex-v1", "--plan"], apply: ["connect-codex-v1"],
+            title: "Подключить Executor в Codex?",
+            explanation: "Установщик создаст выделенный профиль codex-executor. Обычный профиль Codex сохранится.",
+            success: "Выделенный профиль Codex подключён. Откройте Codex с профилем codex-executor и проверьте список инструментов.")
+    }
+
+    private func runTransaction(preflight: [String], apply: [String], title: String,
+                                explanation: String, success: String = "Операция выполнена. Проверьте локальную службу и рабочий чат.") {
+        guard let python = pythonPath(), let source = resources else { return }
         let script = source.appendingPathComponent("install/portable.py").path
+        guard confirm(title, explanation) else { return }
         busy = true
-        status = action == "repair" ? "Исправляю автозапуск…" : "Обновляю Executor…"
+        status = "Проверяю условия операции…"
         DispatchQueue.global(qos: .userInitiated).async {
-            var arguments = [script, action]
-            if action == "upgrade" {
-                let old = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".codex/mcp-servers/codex-executor")
-                if FileManager.default.fileExists(atPath: old.path) { arguments.append("--migrate-runtime") }
-                let plan = command(python, arguments + ["--plan"])
-                if plan.code != 0 {
-                    DispatchQueue.main.async { status = "Установка заблокирована: \(plan.output.prefix(1000))"; busy = false }
-                    return
+            let plan = command(python, ["-B", script] + preflight)
+            guard plan.code == 0 else {
+                DispatchQueue.main.async {
+                    status = "Операция заблокирована: \(plan.output.prefix(1000))"
+                    busy = false
                 }
+                return
             }
-            let result = command(python, arguments)
+            let result = command(python, ["-B", script] + apply)
             DispatchQueue.main.async {
-                status = result.code == 0
-                    ? "Требуется проверка. Выполнение команды ещё не подтверждает завершение установки."
-                    : "Операция не завершена (код \(result.code)): \(result.output.prefix(1000))"
+                localReady = false
+                status = result.code == 0 ? success :
+                    "Операция не завершена (код \(result.code)): \(result.output.prefix(1000))"
                 busy = false
             }
         }
     }
+
+    private func checkService() {
+        guard let python = pythonPath(), let source = resources else { return }
+        let script = """
+        import json, sys
+        from pathlib import Path
+        sys.path.insert(0, sys.argv[1])
+        from install.transaction_v1 import probe
+        location = Path.home() / ".codex/state/codex-executor-v1/installation.json"
+        probe(json.loads(location.read_text(encoding="utf-8")), timeout=5)
+        """
+        busy = true
+        status = "Проверяю локальный MCP и состояние туннеля…"
+        DispatchQueue.global(qos: .userInitiated).async {
+            let result = command(python, ["-I", "-B", "-c", script, source.path])
+            DispatchQueue.main.async {
+                localReady = result.code == 0
+                status = localReady ? "Локальный MCP и туннель готовы. Проверьте вызов из ChatGPT." :
+                    "Локальная проверка не прошла: \(result.output.suffix(1000))"
+                busy = false
+            }
+        }
+    }
+
 }
 
 @main
