@@ -1,4 +1,24 @@
-# Local installer candidate — weekly-budget defaults
+# Local installer candidate — Adaptive catalog setup
+
+Installer 0.3.0 embeds Codex Executor 1.0.0-dev, payload schema 4.
+The archive supports Apple Silicon and Intel.
+
+- Source revision `50f57aebb45eb4542979d86d07c8380cdbc8aa29`
+- Equivalent private source revision `6eaeeba0a0669294e97f62768545383597655280`
+- Private source tag `codex-executor-v1.0.0-dev.20261215-adaptive-catalog`
+- Archive SHA-256 `542e53b0e25deee77a8e9cdfde49684290399536b53ef7351662f809673605cb`
+- Payload contract SHA-256 `3505b66204683390b030f5fd2825d45f1e59c45bd2dda2e3a86a7f6ce5e115ff`
+
+Verified the archive inventory, all embedded hashes, both binary architectures,
+and a fresh installation plan. The targeted settings and routing suite passed
+81 tests. A synthetic browser test verified the first catalog lookup,
+starter pairs, adding and dropping pairs, explicit application, and reload.
+Catalog refresh alone leaves the approved selection unchanged. The archive
+is an unsigned and unnotarized local candidate.
+
+---
+
+# Previous local candidate — weekly-budget defaults
 
 Installer 0.3.0 embeds Codex Executor 1.0.0-dev, payload schema 4.
 The archive supports macOS on Apple Silicon and Intel.
