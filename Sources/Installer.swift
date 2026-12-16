@@ -113,6 +113,10 @@ struct InstallerView: View {
     @State private var chromeEnabled = false
     @State private var chromeStatus = "Chrome выключен по умолчанию."
     @State private var chromeCode: String?
+    @State private var safariEnabled = false
+    @State private var safariAppInstalled = false
+    @State private var safariStatus = "Safari выключен по умолчанию."
+    @State private var safariCode: String?
 
     private var stateRoot: URL {
         FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".codex/state", isDirectory: true)
@@ -259,6 +263,8 @@ struct InstallerView: View {
                     }.frame(maxWidth: .infinity, alignment: .leading)
                 }
 
+                safariSetup
+
                 Text(status).font(.callout).textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(12).background(.quaternary.opacity(0.4)).cornerRadius(8)
@@ -270,6 +276,8 @@ struct InstallerView: View {
                 chromeExtensionID = identifier
             }
             refreshChromeStatus()
+            safariAppInstalled = FileManager.default.fileExists(atPath: safariApp.path)
+            if hasV1 { safariAction("status", background: true) }
             checkMac()
         }
     }
@@ -532,6 +540,123 @@ struct InstallerView: View {
                 ]
                 chromeStatus = statuses[(data["phase"] ?? data["status"]) as? String ?? ""] ??
                     "Не удалось определить состояние Chrome."
+            }
+        }
+    }
+
+    private var safariApp: URL {
+        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(
+            ".codex/mcp-servers/codex-executor-runtime_part/safari-companion/ExecutorSafari.app", isDirectory: true)
+    }
+
+    private var safariTeam: String? {
+        Bundle.main.object(forInfoDictionaryKey: "ExecutorSafariTeamID") as? String
+    }
+
+    private var safariBundled: URL? {
+        guard let resource = Bundle.main.resourceURL?.appendingPathComponent("ExecutorSafari.app"),
+              FileManager.default.fileExists(atPath: resource.path) else { return nil }
+        return resource
+    }
+
+    private var safariSetup: some View {
+        GroupBox("6. Использовать мой Safari · необязательно") {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(safariStatus).accessibilityIdentifier("safariStatus")
+                if safariBundled == nil {
+                    Text("В этой сборке нет подписанного приложения для Safari.")
+                        .foregroundStyle(.secondary)
+                }
+                Text("Откройте приложение расширения и включите его в настройках Safari для нужного профиля. Разрешения на сайты выдаются в Safari.")
+                HStack {
+                    Button("Установить приложение", action: installSafari)
+                        .disabled(busy || !hasV1 || safariEnabled || safariBundled == nil || safariTeam == nil)
+                    Button("Открыть приложение", action: openSafariApp)
+                        .disabled(busy || !safariAppInstalled)
+                    Button("Проверить связь", action: { safariAction("status") })
+                        .disabled(busy || !hasV1)
+                }
+                HStack {
+                    Button("Подключить Safari", action: enableSafari)
+                        .disabled(busy || !hasV1 || safariEnabled || !safariAppInstalled || safariTeam == nil)
+                    Button("Получить код привязки", action: { safariAction("pair") })
+                        .disabled(busy || !safariEnabled)
+                    Button("Отозвать привязку", action: revokeSafari)
+                        .disabled(busy || !safariEnabled)
+                    Button("Отключить", action: { safariAction("disable") })
+                        .disabled(busy || !safariEnabled)
+                }
+                if let safariCode {
+                    Text("Введите код в окне расширения Safari. Он действует две минуты.")
+                    Text(safariCode).font(.system(.body, design: .monospaced)).textSelection(.enabled)
+                        .accessibilityIdentifier("safariPairingCode")
+                }
+            }.frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func installSafari() {
+        guard let team = safariTeam, let source = safariBundled else { return }
+        safariAction("install-app", args: ["--team-id", team, "--companion", source.path])
+    }
+
+    private func openSafariApp() {
+        NSWorkspace.shared.openApplication(at: safariApp, configuration: .init()) { _, error in
+            if let error { DispatchQueue.main.async { safariStatus = error.localizedDescription } }
+        }
+    }
+
+    private func enableSafari() {
+        guard let team = safariTeam, confirm("Подключить Safari к Executor?",
+            "После привязки Executor сможет читать сайты в фоне в выбранном профиле. Вход и проверки выполняются вами в Safari.") else { return }
+        safariAction("enable", args: ["--team-id", team])
+    }
+
+    private func revokeSafari() {
+        guard confirm("Отозвать доступ к профилю Safari?",
+                      "Для следующего подключения понадобится новый код.") else { return }
+        safariAction("revoke")
+    }
+
+    private func safariAction(_ action: String, args: [String] = [], background: Bool = false) {
+        guard let python = pythonPath(), let source = resources else { return }
+        if !background { busy = true }
+        if action != "status" { safariCode = nil }
+        DispatchQueue.global(qos: .userInitiated).async {
+            let script = source.appendingPathComponent("install/portable.py")
+            let response = command(python, ["-B", script.path, "safari-v1", action] + args)
+            let data = response.output.data(using: .utf8).flatMap {
+                (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any]
+            }
+            DispatchQueue.main.async {
+                if !background { busy = false }
+                guard response.code == 0, let data else {
+                    safariStatus = "Не удалось настроить Safari. " + response.output.prefix(500)
+                    return
+                }
+                if let enabled = data["enabled"] as? Bool { safariEnabled = enabled }
+                safariAppInstalled = FileManager.default.fileExists(atPath: safariApp.path)
+                if let code = data["code"] as? String {
+                    safariCode = code
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 120) {
+                        if safariCode == code { safariCode = nil }
+                    }
+                    return
+                }
+                let statuses = [
+                    "not_configured": "Safari выключен по умолчанию.",
+                    "disabled": "Safari отключён.",
+                    "invalid_configuration": "Локальную настройку Safari не удалось прочитать.",
+                    "pairing_required": "Мост запущен. Получите код и введите его в расширении.",
+                    "browser_offline": "Профиль привязан. Расширение пока не ответило.",
+                    "browser_connected": "Мост получил ответ от расширения Safari.",
+                    "bridge_unavailable": "Локальный мост Safari не отвечает.",
+                    "COMPANION_INSTALLED": "Приложение установлено. Откройте его, чтобы настроить расширение.",
+                    "REVOKED": "Привязка отозвана.",
+                    "ALREADY_PAIRED": "Чтобы сменить профиль, сначала отзовите привязку.",
+                ]
+                safariStatus = statuses[(data["phase"] ?? data["status"]) as? String ?? ""] ??
+                    "Не удалось определить состояние Safari."
             }
         }
     }

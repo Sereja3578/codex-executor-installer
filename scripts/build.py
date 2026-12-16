@@ -17,9 +17,11 @@ def run(*args):
     return subprocess.check_output(args, text=True).strip()
 
 
-def build(source, chrome_store_id=None):
+def build(source, chrome_store_id=None, safari_companion=None, safari_team_id=None):
     if chrome_store_id is not None and re.fullmatch(r"[a-p]{32}", chrome_store_id) is None:
         raise ValueError("Expected a Chrome Web Store extension ID")
+    if (safari_companion is None) != (safari_team_id is None):
+        raise ValueError("A signed Safari companion and its signing team ID are both required")
     source = source.resolve()
     project = Path(__file__).resolve().parents[1]
     runtime = Path.home() / ".codex/applications/codex-executor-installer-runtime_part"
@@ -55,7 +57,17 @@ def build(source, chrome_store_id=None):
         info = plistlib.loads((contents / "Info.plist").read_bytes())
         if chrome_store_id is not None:
             info["ExecutorChromeExtensionID"] = chrome_store_id
-            (contents / "Info.plist").write_bytes(plistlib.dumps(info))
+        if safari_companion is not None:
+            from install.safari_v1 import signed_companion
+            safari_companion = safari_companion.resolve()
+            if safari_companion.name != "ExecutorSafari.app":
+                raise ValueError("The signed Safari bundle must be named ExecutorSafari.app")
+            signed_companion(safari_companion, safari_team_id, run)
+            bundled = contents / "Resources/ExecutorSafari.app"
+            subprocess.run(["/usr/bin/ditto", str(safari_companion), str(bundled)], check=True)
+            signed_companion(bundled, safari_team_id, run)
+            info["ExecutorSafariTeamID"] = safari_team_id
+        (contents / "Info.plist").write_bytes(plistlib.dumps(info))
         tracked = subprocess.run(["git", "-C", str(source), "ls-files", "--error-unmatch", "executor/mcp_server.py"], capture_output=True).returncode == 0
         clean = not run("git", "-C", str(source), "status", "--porcelain", "--", ".")
         release = {"source_commit": run("git", "-C", str(source), "rev-parse", "HEAD") if tracked and clean else "uncommitted",
@@ -65,6 +77,8 @@ def build(source, chrome_store_id=None):
             "architectures": ["arm64", "x86_64"], "distribution": "unsigned local candidate; not clean-Mac verified"}
         if chrome_store_id is not None:
             release["chrome_store_extension_id"] = chrome_store_id
+        if safari_team_id is not None:
+            release["safari_team_id"] = safari_team_id
         (contents / "Resources/release.json").write_text(json.dumps(release, indent=2) + "\n")
         archive = dist / "Codex Executor Installer.zip"
         staged = stage / archive.name
@@ -80,5 +94,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path)
     parser.add_argument("--chrome-store-id")
+    parser.add_argument("--safari-companion", type=Path)
+    parser.add_argument("--safari-team-id")
     args = parser.parse_args()
-    build(args.source, args.chrome_store_id)
+    build(args.source, args.chrome_store_id, args.safari_companion, args.safari_team_id)

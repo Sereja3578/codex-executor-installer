@@ -26,6 +26,14 @@ with zipfile.ZipFile(archive) as z:
     info = plistlib.loads(z.read(root+'Info.plist'))
     assert release['installer_version'] == info['CFBundleShortVersionString']
     assert release.get('chrome_store_extension_id') == info.get('ExecutorChromeExtensionID')
+    assert release.get('safari_team_id') == info.get('ExecutorSafariTeamID')
+    safari_root = root + 'Resources/ExecutorSafari.app/Contents/'
+    safari_files = {n[len(safari_root):] for n in z.namelist() if n.startswith(safari_root)}
+    if release.get('safari_team_id'):
+        assert {'Info.plist', 'Helpers/ExecutorSafariXPC', 'Helpers/ExecutorSafariWake',
+                'PlugIns/ExecutorSafari Extension.appex/Contents/Info.plist'} <= safari_files
+    else:
+        assert not safari_files
     assert payload.V1_CHROME_PAYLOAD_FILES <= actual
     assert not any('/.git/' in n or '/state/' in n or '/secrets/' in n for n in actual)
     print('PASS: exact allowlist, all SHA, source parity, installer version, no state/secrets')

@@ -53,3 +53,18 @@ from ChatGPT after checking the bridge in the installer.
 The local unsigned archive requires Developer ID signing, notarization and
 verification on a separate clean Mac before distribution. Do not publish
 the bundled private payload without the owner’s authorization.
+
+## Optional Safari connection
+
+In a build with the signed Safari companion, open **Use my Safari** and
+install the companion. Launch it from the installer, then enable the
+extension in Safari Settings for the chosen profile and grant website
+access. Enable the local connection, request the pairing code and enter it
+in the extension popup. Check the connection before running a worker test.
+The owner completes password, sign-in and verification prompts in Safari.
+
+To include a prepared, signed companion in a local installer build, pass
+`--safari-companion /path/to/ExecutorSafari.app --safari-team-id TEAM_ID`
+to `scripts/build.py`. The build verifies the companion, extension, and
+both nested helpers before and after copying them. Builds without the
+companion show the Safari section with setup unavailable.
