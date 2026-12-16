@@ -13,8 +13,10 @@ Verified the archive inventory, all embedded hashes, both binary architectures,
 and a fresh installation plan. The targeted settings and routing suite passed
 81 tests. A synthetic browser test verified the first catalog lookup,
 starter pairs, adding and dropping pairs, explicit application, and reload.
-Catalog refresh alone leaves the approved selection unchanged. The archive
-is an unsigned and unnotarized local candidate.
+Catalog refresh alone leaves the approved selection unchanged. The package also
+updated the local v1 service on its existing tunnel. Payload parity, service
+readiness, and the installed settings resource with catalog selection were
+verified. The archive is an unsigned and unnotarized local candidate.
 
 ---
 
