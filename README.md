@@ -16,6 +16,11 @@ The archive is `dist/Codex Executor Installer.zip`. It contains a versioned
 payload manifest and the source commit. Temporary build files stay in the
 registered installer runtime. [Local build record](BUILD_STATUS.md).
 
+An approved Chrome Web Store extension ID can be pinned in a build with
+`./scripts/build.sh /absolute/path/to/private/codex-executor --chrome-store-id <id>`.
+Leave it unset for a development candidate. A candidate with no Store ID
+does not claim the extension is published.
+
 ## Install or update
 
 - For a new installation, check the prerequisites, enter your own tunnel ID,
@@ -33,6 +38,17 @@ registered installer runtime. [Local build record](BUILD_STATUS.md).
   connection and call `executor_status` in the intended chat. For Codex CLI,
   use the installer’s dedicated profile action and verify with
   `codex -p codex-executor mcp list`.
+
+## Optional Chrome connection
+
+After installing or updating Executor, open **Use my Chrome**. Select the
+Chrome profile you want to use before opening the Store link. For a local
+pilot, choose the unpacked option, load the bundled folder in Chrome and
+enter its extension ID. Chrome handles confirmation. Enable the local bridge,
+then generate a pairing code and enter it in the extension. The app offers
+connection checks, grant revocation and disabling the separate broker.
+Enabling Chrome does not restart the Executor tunnel. Verify the worker
+from ChatGPT after checking the bridge in the installer.
 
 The local unsigned archive requires Developer ID signing, notarization and
 verification on a separate clean Mac before distribution. Do not publish

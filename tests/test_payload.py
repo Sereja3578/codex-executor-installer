@@ -23,6 +23,9 @@ with zipfile.ZipFile(archive) as z:
     for name, entry in release['payload']['files'].items():
         data = z.read(root+'Resources/Executor/'+name)
         assert hashlib.sha256(data).hexdigest() == entry['sha256'], name
-    assert release['installer_version'] == plistlib.loads(z.read(root+'Info.plist'))['CFBundleShortVersionString']
+    info = plistlib.loads(z.read(root+'Info.plist'))
+    assert release['installer_version'] == info['CFBundleShortVersionString']
+    assert release.get('chrome_store_extension_id') == info.get('ExecutorChromeExtensionID')
+    assert payload.V1_CHROME_PAYLOAD_FILES <= actual
     assert not any('/.git/' in n or '/state/' in n or '/secrets/' in n for n in actual)
     print('PASS: exact allowlist, all SHA, source parity, installer version, no state/secrets')

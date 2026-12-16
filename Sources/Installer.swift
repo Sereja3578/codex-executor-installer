@@ -108,6 +108,11 @@ struct InstallerView: View {
     @State private var workspace: URL?
     @State private var operatorPolicy: URL?
     @State private var localReady = false
+    @State private var chromeExtensionID = ""
+    @State private var chromeDevelopment = false
+    @State private var chromeEnabled = false
+    @State private var chromeStatus = "Chrome выключен по умолчанию."
+    @State private var chromeCode: String?
 
     private var stateRoot: URL {
         FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".codex/state", isDirectory: true)
@@ -215,6 +220,45 @@ struct InstallerView: View {
                     }.frame(maxWidth: .infinity, alignment: .leading)
                 }
 
+                GroupBox("5. Использовать мой Chrome · необязательно") {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(chromeStatus).accessibilityIdentifier("chromeStatus")
+                        Text("Executor читает сайты в неактивных вкладках выбранного профиля. Вход, пароли и CAPTCHA остаются за вами.")
+                        Toggle("Использовать распакованное расширение для теста", isOn: $chromeDevelopment)
+                            .disabled(busy || chromeEnabled)
+                        TextField("ID расширения Chrome", text: $chromeExtensionID)
+                            .disabled(busy || chromeEnabled)
+                        if chromeDevelopment {
+                            Text("В выбранном профиле Chrome загрузите распакованную папку, затем скопируйте ID с карточки расширения.")
+                                .foregroundStyle(.secondary)
+                        }
+                        HStack {
+                            if chromeDevelopment {
+                                Button("Показать папку расширения", action: showChromeExtension).disabled(busy || !hasV1)
+                                Button("Открыть расширения Chrome", action: { openChrome("chrome://extensions") })
+                                    .disabled(busy)
+                            } else {
+                                Button("Открыть Chrome Web Store", action: openChromeStore)
+                                    .disabled(busy || !validChromeID)
+                            }
+                            Button("Проверить связь", action: { chromeAction("status") }).disabled(busy || !hasV1)
+                        }
+                        HStack {
+                            Button("Подключить Chrome", action: enableChrome)
+                                .disabled(busy || chromeEnabled || !hasV1 || !validChromeID)
+                            Button("Получить код привязки", action: { chromeAction("pair") })
+                                .disabled(busy || !chromeEnabled)
+                            Button("Отозвать привязку", action: revokeChrome).disabled(busy || !chromeEnabled)
+                            Button("Отключить", action: { chromeAction("disable") }).disabled(busy || !chromeEnabled)
+                        }
+                        if let chromeCode {
+                            Text("Введите код в окне расширения Chrome. Он действует две минуты.")
+                            Text(chromeCode).font(.system(.body, design: .monospaced)).textSelection(.enabled)
+                                .accessibilityIdentifier("chromePairingCode")
+                        }
+                    }.frame(maxWidth: .infinity, alignment: .leading)
+                }
+
                 Text(status).font(.callout).textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(12).background(.quaternary.opacity(0.4)).cornerRadius(8)
@@ -222,6 +266,10 @@ struct InstallerView: View {
         }.frame(minWidth: 690, minHeight: 650)
         .onAppear {
             keySaved = keychainHasKey()
+            if let identifier = Bundle.main.object(forInfoDictionaryKey: "ExecutorChromeExtensionID") as? String {
+                chromeExtensionID = identifier
+            }
+            refreshChromeStatus()
             checkMac()
         }
     }
@@ -393,6 +441,99 @@ struct InstallerView: View {
             title: "Подключить Executor в Codex?",
             explanation: "Установщик создаст выделенный профиль codex-executor. Обычный профиль Codex сохранится.",
             success: "Выделенный профиль Codex подключён. Откройте Codex с профилем codex-executor и проверьте список инструментов.")
+    }
+
+    private var validChromeID: Bool {
+        chromeExtensionID.range(of: "^[a-p]{32}$", options: .regularExpression) != nil
+    }
+
+    private func openChrome(_ address: String) {
+        guard let chrome = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.google.Chrome"),
+              let url = URL(string: address) else {
+            chromeStatus = "Google Chrome не найден."
+            return
+        }
+        NSWorkspace.shared.open([url], withApplicationAt: chrome, configuration: .init()) { _, error in
+            if let error { DispatchQueue.main.async { chromeStatus = error.localizedDescription } }
+        }
+    }
+
+    private func openChromeStore() {
+        guard validChromeID else { return }
+        openChrome("https://chromewebstore.google.com/detail/\(chromeExtensionID)")
+    }
+
+    private func showChromeExtension() {
+        let extensionFolder = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(
+            ".codex/mcp-servers/codex-executor-runtime_part/v1/executor/chrome-extension", isDirectory: true)
+        guard FileManager.default.fileExists(atPath: extensionFolder.appendingPathComponent("manifest.json").path) else {
+            chromeStatus = "Сначала обновите установленный Executor."
+            return
+        }
+        NSWorkspace.shared.activateFileViewerSelecting([extensionFolder])
+    }
+
+    private func enableChrome() {
+        guard validChromeID, confirm("Подключить Chrome к Executor?",
+            "Установщик зарегистрирует локальный мост для указанного расширения. После привязки Executor сможет читать сайты в выбранном профиле.") else { return }
+        chromeAction("enable", args: ["--extension-id", chromeExtensionID,
+                                      "--distribution", chromeDevelopment ? "development" : "store"])
+    }
+
+    private func revokeChrome() {
+        guard confirm("Отозвать доступ к профилю Chrome?",
+                      "Для следующего подключения понадобится новый код.") else { return }
+        chromeAction("revoke")
+    }
+
+    private func refreshChromeStatus() {
+        guard hasV1 else { return }
+        chromeAction("status", background: true)
+    }
+
+    private func chromeAction(_ action: String, args: [String] = [], background: Bool = false) {
+        guard let python = pythonPath(), let source = resources else { return }
+        if !background { busy = true }
+        if action != "status" { chromeCode = nil }
+        DispatchQueue.global(qos: .userInitiated).async {
+            let script = source.appendingPathComponent("install/portable.py")
+            let response = command(python, ["-B", script.path, "chrome-v1", action] + args)
+            let data = response.output.data(using: .utf8).flatMap {
+                (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any]
+            }
+            DispatchQueue.main.async {
+                if !background { busy = false }
+                guard response.code == 0, let data else {
+                    chromeStatus = "Не удалось настроить Chrome: \(response.output.prefix(500))"
+                    return
+                }
+                if let enabled = data["enabled"] as? Bool { chromeEnabled = enabled }
+                if let url = data["store_url"] as? String, let parsed = URL(string: url) {
+                    chromeExtensionID = parsed.lastPathComponent
+                }
+                if let code = data["code"] as? String {
+                    chromeCode = code
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 120) {
+                        if chromeCode == code { chromeCode = nil }
+                    }
+                    return
+                }
+                let statuses = [
+                    "not_configured": "Chrome выключен по умолчанию.",
+                    "disabled": "Chrome отключён.",
+                    "invalid_configuration": "Локальную настройку Chrome не удалось прочитать.",
+                    "pairing_required": "Мост запущен. Получите код и введите его в расширении.",
+                    "browser_offline": "Профиль привязан. Откройте Chrome в этом профиле.",
+                    "browser_connected": "Chrome подключён к мосту. Выполнение задания проверяется отдельно.",
+                    "bridge_busy": "Мост занят текущим чтением.",
+                    "bridge_unavailable": "Локальный мост не отвечает.",
+                    "REVOKED": "Привязка отозвана.",
+                    "ALREADY_PAIRED": "Профиль уже привязан. Чтобы сменить его, сначала отзовите привязку.",
+                ]
+                chromeStatus = statuses[(data["phase"] ?? data["status"]) as? String ?? ""] ??
+                    "Не удалось определить состояние Chrome."
+            }
+        }
     }
 
     private func runTransaction(preflight: [String], apply: [String], title: String,
