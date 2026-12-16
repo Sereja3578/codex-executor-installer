@@ -1,4 +1,27 @@
-# Local installer candidate — Adaptive routing
+# Local installer candidate — weekly-budget defaults
+
+Installer 0.3.0 embeds Codex Executor 1.0.0-dev, payload schema 4.
+The archive supports macOS on Apple Silicon and Intel.
+
+- Source revision `49b44256785e6eff968f07ef7229931e2821506f`
+- Equivalent private source revision `f6b06e06a041c2c693a393d2dc0d6c4bde02febb`
+- Private source tag `codex-executor-v1.0.0-dev.20261215-weekly-default`
+- Archive SHA-256 `4d89dd713d87e826604d149832697edee32bdbaf376d7314a350eed8ab20ac3e`
+- Payload contract SHA-256 `930628389783cf1ff29af440c15699d64e321fe41c908adfa4e0e53da7555ed1`
+
+Focused budget, settings and resume checks passed 107 tests. Verified archive
+contents, payload hashes, and a fresh-install plan from the extracted package.
+The package upgraded the local v1 service on the existing tunnel, retained
+a verified backup and matched the installed manifest. The existing policy
+was migrated through MCP to keep weekly approval without per-turn time or token
+caps. ChatGPT showed completed setup, required weekly approval and two optional
+fields with no separate cap after reopening the tunnel.
+
+The archive is an unsigned and unnotarized local candidate.
+
+---
+
+# Previous local candidate — Adaptive routing
 
 Installer 0.3.0 embeds Codex Executor 1.0.0-dev, payload schema 4.
 The archive supports macOS on Apple Silicon and Intel.
