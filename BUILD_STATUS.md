@@ -1,4 +1,28 @@
-# Local installer candidate
+# Local installer candidate — Adaptive routing
+
+Installer 0.3.0 embeds Codex Executor 1.0.0-dev, payload schema 4.
+The archive supports macOS on Apple Silicon and Intel.
+
+- Source revision `fc3518c297f3c07669355aae547b83930db74dd6`
+- Equivalent Executor tree in the private verification branch `6277ed5ee005217a5d1e2b269ca89f6b1d5fa316`
+- Private source tag `codex-executor-v1.0.0-dev.20261215-adaptive`
+- Archive SHA-256 `45e0c4ff73ab78de38245a572b069eb39382d40a9ff7c23352dcea3ca73110b1`
+- Payload contract SHA-256 `da9afd2e4ae9077ce5ac38d0521cdbc801dc492e9ce5bee54b87209134093a30`
+
+The focused suite passed 194 tests on the source revision above. Chrome used the
+candidate MCP cards with an isolated backend and synthetic model responses.
+The settings card applied Fixed, Adaptive, and Fixed again. The Adaptive task
+started with model A, rejected a pair outside the allowlist, then switched to model
+B in the original thread. A new Fixed task used the saved model A.
+
+Verified the archived payload against the source allowlist and its hashes, both
+Mach-O architectures, and a fresh-install plan from the extracted package.
+The archive is an unsigned, unnotarized local candidate. The live installation
+and an end-to-end run with real models in ChatGPT are pending separate verification.
+
+---
+
+# Previous local candidate — weekly task budgets
 
 Installer 0.3.0 embeds Codex Executor 1.0.0-dev, payload schema 4.
 The archive supports macOS on Apple Silicon and Intel.
