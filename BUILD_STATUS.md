@@ -1,3 +1,32 @@
+# Local build 31 with Safari native callback and transport diagnostics
+
+Private source 7b5e73a918c5853bccd777c015c2bb6e1f79d886.
+Scoped private source 3579fcfc6caeda08d39d26ad89c5aa3b390da99e.
+Archive SHA-256 7b3b289ceac0bb4a03b496e2206b468d8ddbd8134f5ded5a8bd7f82038391577.
+Payload SHA-256 b746b4d4fe74a9e8862a8aa7a0d135e8d9c4c3ba92d9d4402211af51bda4a06e.
+Exact allowlist, all payload hashes, source parity and installer version passed.
+Safari 0.1.10 passed signed build, 18 Python tests and 9 JavaScript tests,
+including callback-form native transport and recovery from runtime.lastError.
+
+The previous 0.1.9 nine-read series was followed by a real worker's Personal
+BROWSER_OFFLINE. Its inspector identified native_status timeout, while manual
+status returned PAIRED in 17 ms. Stability therefore remains open. Candidate
+0.1.10 uses Apple's documented native response callback and adds safe native
+begin/reply timing logs without payloads, credentials or profile UUIDs. It still
+requires live acceptance. The interim full pytest was intentionally interrupted
+after 225 passed because this live regression required another implementation
+change; it is not a full-suite acceptance.
+
+The ordinary ChatGPT schema refresh succeeded. A fresh chat called schedule_manage
+status and received the existing revoked test grant. This corrects the outstanding
+connector-refresh observation recorded under build 30.
+
+Executor test/build staging is temp/safari-0110-candidate-pmbf9g1i/.
+Private live failure evidence is in temp/quota-fixed-shopping-zszoyxqt/.
+This remains an unsigned local installer candidate; no binary was published.
+
+---
+
 # Local build 30 with Safari 0.1.9 browser-task wake experiment
 
 Private source 5abe4f919c541cf46507896c49c531e6974d15a7.
