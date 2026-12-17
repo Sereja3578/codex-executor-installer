@@ -70,3 +70,16 @@ To include a prepared, signed companion in a local installer build, pass
 to `scripts/build.py`. The build verifies the companion, extension, and
 both nested helpers before and after copying them. Builds without the
 companion show the Safari section with setup unavailable.
+
+## Allow schedules from ChatGPT
+
+After completing Executor setup with the verified account quota, open
+**Расписания из ChatGPT**. Set the maximum weekly-quota share for one
+scheduled task and the planning horizon, then confirm. Refresh the tools
+in the existing ChatGPT connection. The chat can now prepare a schedule
+and request one approval for its goal, timing and quota before it sets up
+the scheduler.
+
+Changing these limits or disabling enrollment invalidates grants created
+from chat. Existing schedules provisioned in the operator file keep their
+own grants. Model preferences and the Executor connection are preserved.
