@@ -74,9 +74,8 @@ companion show the Safari section with setup unavailable.
 ## Allow schedules from ChatGPT
 
 After completing Executor setup with the verified account quota, open
-**Расписания из ChatGPT**. Set the maximum weekly-quota share for one
-scheduled task and the planning horizon, then confirm. Refresh the tools
-in the existing ChatGPT connection. The chat can now prepare a schedule
+**Расписания из ChatGPT** and confirm enrollment. Refresh the tools in the
+existing ChatGPT connection. The chat can now prepare a schedule
 and request one approval for its goal, timing and quota before it sets up
 the scheduler.
 

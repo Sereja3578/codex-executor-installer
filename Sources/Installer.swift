@@ -125,8 +125,6 @@ struct InstallerView: View {
     @State private var safariHasUnnamedProfile = false
     @State private var schedulePolicyAvailable = false
     @State private var schedulePolicyEnabled = false
-    @State private var scheduleQuotaPercent = "2"
-    @State private var scheduleDays = "30"
     @State private var scheduleStatus = "Создание расписаний из чата выключено."
 
     private var selectedSafariProfile: String {
@@ -683,29 +681,14 @@ struct InstallerView: View {
         safariAction("revoke", args: ["--profile", name])
     }
 
-    private var scheduleLimits: (basisPoints: Int, days: Int)? {
-        let text = scheduleQuotaPercent.trimmingCharacters(in: .whitespacesAndNewlines)
-            .replacingOccurrences(of: ",", with: ".")
-        guard let percent = Double(text), (0.01...100).contains(percent),
-              let days = Int(scheduleDays.trimmingCharacters(in: .whitespacesAndNewlines)),
-              (1...365).contains(days) else { return nil }
-        let scaled = percent * 100
-        guard abs(scaled - scaled.rounded()) < 0.000001 else { return nil }
-        return (Int(scaled.rounded()), days)
-    }
-
     private var scheduleSetup: some View {
         GroupBox("7. Расписания из ChatGPT · необязательно") {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Задайте предел квоты на одно поручение и срок, на который можно планировать. Конкретное расписание подтверждается в чате.")
-                HStack {
-                    TextField("Квота одного поручения, %", text: $scheduleQuotaPercent)
-                    TextField("Горизонт, дней", text: $scheduleDays)
-                }.disabled(busy || !schedulePolicyAvailable)
+                Text("Включите, если хотите создавать расписания в ChatGPT. Время и лимит квоты задаются в самом поручении.")
                 Text(scheduleStatus).font(.callout).textSelection(.enabled)
                 HStack {
-                    Button(schedulePolicyEnabled ? "Сохранить пределы" : "Разрешить расписания", action: enableSchedules)
-                        .disabled(busy || !schedulePolicyAvailable || scheduleLimits == nil)
+                    Button("Разрешить расписания", action: enableSchedules)
+                        .disabled(busy || !schedulePolicyAvailable || schedulePolicyEnabled)
                     Button("Отключить", action: disableSchedules)
                         .disabled(busy || !schedulePolicyAvailable || !schedulePolicyEnabled)
                     Button("Проверить", action: { scheduleAction("status") }).disabled(busy || !hasV1)
@@ -715,11 +698,9 @@ struct InstallerView: View {
     }
 
     private func enableSchedules() {
-        guard let limits = scheduleLimits,
-              confirm("Разрешить создание расписаний из ChatGPT?",
-                      "Предел — \(scheduleQuotaPercent)% недельной квоты на поручение. Горизонт — \(limits.days) дней. Изменение пределов потребует заново подтвердить ранее выданные разрешения из чата.") else { return }
-        scheduleAction("enable", args: ["--max-weekly-budget-bp", String(limits.basisPoints),
-                                        "--max-duration-days", String(limits.days)])
+        guard confirm("Разрешить создание расписаний из ChatGPT?",
+                      "Для каждого нового расписания ChatGPT попросит подтвердить задание, время и квоту. Само включение не запускает поручений.") else { return }
+        scheduleAction("enable")
     }
 
     private func disableSchedules() {
@@ -746,9 +727,7 @@ struct InstallerView: View {
                 schedulePolicyAvailable = data["available"] as? Bool ?? false
                 let bounds = data["bounds"] as? [String: Int]
                 schedulePolicyEnabled = bounds != nil
-                if let bounds, let quota = bounds["max_weekly_budget_bp"], let days = bounds["max_duration_days"] {
-                    scheduleQuotaPercent = NumberFormatter.localizedString(from: NSNumber(value: Double(quota) / 100), number: .decimal)
-                    scheduleDays = String(days)
+                if schedulePolicyEnabled {
                     scheduleStatus = "Создание расписаний разрешено. Обновите инструменты Codex Executor в ChatGPT."
                 } else if schedulePolicyAvailable {
                     scheduleStatus = "Создание расписаний из чата выключено."
