@@ -1,3 +1,33 @@
+# Local build 32 with persistent macOS Safari background candidate
+
+Private source 976006f4b263df625a0b594d215d9b4ef60c92cf.
+Scoped private source 9b9a6fc0ed11e202ff73172333e1c97bc5fb2afd.
+Archive SHA-256 8c9ab48603e1a3ef91148863f580fadece54bb08a51897cc561e87de67ae2bca.
+Payload SHA-256 b746b4d4fe74a9e8862a8aa7a0d135e8d9c4c3ba92d9d4402211af51bda4a06e.
+The exact archive allowlist, all hashes, source parity and installer version passed.
+Safari 0.1.11 passed signed universal build, 18 Python and 10 JavaScript tests.
+
+Safari deliberately uses Manifest V2 and a persistent macOS background page,
+as Apple recommends for webRequest callbacks. Chrome remains Manifest V3.
+The same bundled safe reader uses tabs.executeScript for the Safari V2 page;
+permissions, origin, hidden-tab and authentication challenge gates remain tested.
+Official companion installation retained the existing grants. This candidate
+still requires live acceptance: its first Personal read again timed out at 75 s.
+Changing persistence alone has not established stability.
+
+The installed quota correction completed a 543.98-second real shopping turn.
+Four quota RPC timeouts recovered through the configured same-operation retry.
+No telemetry budget stop occurred. The research report was fully read and its
+Gmail/Amazon evidence checked. Safari profile failures remain a separate open item.
+The shared weekly counter showed no increment; that does not mean zero model usage.
+
+Receipts are in Executor runtime temp/safari-0111-candidate-lrtyjufj/,
+temp/safari0111-install-nxblvw2l/ and temp/safari0111-background-tgojsgki/.
+The installer remains a local unsigned candidate without clean-Mac acceptance
+or binary publication.
+
+---
+
 # Local build 31 with Safari native callback and transport diagnostics
 
 Private source 7b5e73a918c5853bccd777c015c2bb6e1f79d886.
