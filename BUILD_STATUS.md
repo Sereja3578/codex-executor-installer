@@ -1,3 +1,37 @@
+# Installed build 33 with bounded Safari wake notifications through completion
+
+Private source cc53e9db5d2f6daf89a5c783c5c448f8b6e0e32c.
+Scoped private source 2bbf398fe8968119576b1559eeaaf46d4401e71c.
+Archive SHA-256 a5cd0286abfaf0d3c4cbd02d4a507b1898213ea9a7e528ab4c517ce22b7efabc.
+Payload SHA-256 19ff1161f36c2f4c6e007bf875544c8672a59a98b877c1105cdb279233da3f48.
+Archive allowlist, all hashes, source parity and version checks passed.
+The companion remains signed development Safari 0.1.11, macOS persistent V2.
+
+Official update-v1 changed only safari_bridge.py and preserved the tunnel.
+Rollback transaction v1-update-41c9552375844f1a80b16c7f507c0410 is retained.
+The post-update plan reports no changed payload files, healthz/readyz are 200,
+native tools/list includes schedule_manage, and hosted status recovered ready
+after one transient transport timeout. Profile grants remain present.
+
+The relay now issues at most 32 native wake notifications, two seconds apart,
+until the original request returns a result, expires or is revoked. It keeps
+the 75-second deadline and one-time collection. Nineteen Python Safari tests
+passed, including completion on the fourth notification after collection on
+the second, no redelivery, uncertain late results and a hard attempt limit.
+
+The first unassisted installed round returned hidden Example Domain from all
+three profiles: Personal 10.94 s, MyProjects 8.93 s and Stream MTS 21.10 s.
+Further idle rounds remain in progress. Earlier manual extra-wake comparison
+was diagnostic evidence only. No foreground or inspector was used in this new
+series. Receipts are in Executor runtime temp/safari-bounded-wake-tests-vlsebm5e/,
+temp/safari-bounded-wake-install-ib4pblev/ and
+temp/safari-bounded-wake-background-lcy7k6h5/.
+
+The installer is still an unsigned local candidate without clean-Mac acceptance
+or binary publication.
+
+---
+
 # Local build 32 with persistent macOS Safari background candidate
 
 Private source 976006f4b263df625a0b594d215d9b4ef60c92cf.
