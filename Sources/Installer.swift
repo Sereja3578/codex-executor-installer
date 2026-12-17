@@ -111,6 +111,7 @@ struct InstallerView: View {
     @State private var chromeExtensionID = ""
     @State private var chromeDevelopment = false
     @State private var chromeEnabled = false
+    @State private var chromeRegistrationDisabled = false
     @State private var chromeStatus = "Chrome выключен по умолчанию."
     @State private var chromeCode: String?
     @State private var safariEnabled = false
@@ -254,6 +255,9 @@ struct InstallerView: View {
                                 .disabled(busy || !chromeEnabled)
                             Button("Отозвать привязку", action: revokeChrome).disabled(busy || !chromeEnabled)
                             Button("Отключить", action: { chromeAction("disable") }).disabled(busy || !chromeEnabled)
+                            if chromeRegistrationDisabled {
+                                Button("Сбросить регистрацию", action: resetChromeRegistration).disabled(busy)
+                            }
                         }
                         if let chromeCode {
                             Text("Введите код в окне расширения Chrome. Он действует две минуты.")
@@ -494,6 +498,12 @@ struct InstallerView: View {
         chromeAction("revoke")
     }
 
+    private func resetChromeRegistration() {
+        guard confirm("Сбросить регистрацию Chrome?",
+                      "Сначала отзовите прежнюю привязку и отключите Chrome. После сброса можно подключить другую сборку и привязать профиль заново.") else { return }
+        chromeAction("reset-registration")
+    }
+
     private func refreshChromeStatus() {
         guard hasV1 else { return }
         chromeAction("status", background: true)
@@ -516,6 +526,11 @@ struct InstallerView: View {
                     return
                 }
                 if let enabled = data["enabled"] as? Bool { chromeEnabled = enabled }
+                if let phase = data["phase"] as? String { chromeRegistrationDisabled = phase == "disabled" }
+                if action == "reset-registration", data["phase"] as? String == "not_configured" {
+                    chromeDevelopment = false
+                    chromeExtensionID = Bundle.main.object(forInfoDictionaryKey: "ExecutorChromeExtensionID") as? String ?? ""
+                }
                 if let url = data["store_url"] as? String, let parsed = URL(string: url) {
                     chromeExtensionID = parsed.lastPathComponent
                 }

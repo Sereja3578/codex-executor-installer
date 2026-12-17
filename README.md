@@ -46,7 +46,9 @@ Chrome profile you want to use before opening the Store link. For a local
 pilot, choose the unpacked option, load the bundled folder in Chrome and
 enter its extension ID. Chrome handles confirmation. Enable the local bridge,
 then generate a pairing code and enter it in the extension. The app offers
-connection checks, grant revocation and disabling the separate broker.
+connection checks, grant revocation and disabling the separate broker. To
+switch builds, revoke the profile, disable Chrome, choose **Reset registration**
+and then connect and pair the new build.
 Enabling Chrome does not restart the Executor tunnel. Verify the worker
 from ChatGPT after checking the bridge in the installer.
 
