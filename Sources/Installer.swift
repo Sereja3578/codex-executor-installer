@@ -118,6 +118,14 @@ struct InstallerView: View {
     @State private var safariAppInstalled = false
     @State private var safariStatus = "Safari выключен по умолчанию."
     @State private var safariCode: String?
+    @State private var safariProfileName = ""
+    @State private var safariCodeProfile = ""
+    @State private var safariProfiles: [String] = []
+    @State private var safariHasUnnamedProfile = false
+
+    private var selectedSafariProfile: String {
+        safariProfileName.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
 
     private var stateRoot: URL {
         FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".codex/state", isDirectory: true)
@@ -582,7 +590,7 @@ struct InstallerView: View {
                     Text("В этой сборке нет подписанного приложения для Safari.")
                         .foregroundStyle(.secondary)
                 }
-                Text("Откройте приложение расширения и включите его в настройках Safari для нужного профиля. Разрешения на сайты выдаются в Safari.")
+                Text("Откройте приложение расширения и включите его в настройках Safari для каждого нужного профиля. Разрешения на сайты выдаются в Safari.")
                 HStack {
                     Button("Установить приложение", action: installSafari)
                         .disabled(busy || !hasV1 || safariEnabled || safariBundled == nil || safariTeam == nil)
@@ -594,15 +602,29 @@ struct InstallerView: View {
                 HStack {
                     Button("Подключить Safari", action: enableSafari)
                         .disabled(busy || !hasV1 || safariEnabled || !safariAppInstalled || safariTeam == nil)
-                    Button("Получить код привязки", action: { safariAction("pair") })
-                        .disabled(busy || !safariEnabled)
-                    Button("Отозвать привязку", action: revokeSafari)
-                        .disabled(busy || !safariEnabled)
                     Button("Отключить", action: { safariAction("disable") })
                         .disabled(busy || !safariEnabled)
                 }
+                if safariEnabled {
+                    if !safariProfiles.isEmpty {
+                        Text("Подключённые профили — " + safariProfiles.joined(separator: ", "))
+                            .accessibilityIdentifier("safariPairedProfiles")
+                    }
+                    TextField("Имя профиля Safari", text: $safariProfileName)
+                        .accessibilityIdentifier("safariProfileName")
+                    HStack {
+                        Button("Получить код", action: { safariAction("pair", args: ["--profile", selectedSafariProfile]) })
+                            .disabled(busy || selectedSafariProfile.isEmpty)
+                        Button("Отозвать доступ", action: revokeSafari)
+                            .disabled(busy || !safariProfiles.contains(selectedSafariProfile))
+                    }
+                    if safariHasUnnamedProfile {
+                        Button("Дать имя прежнему профилю", action: nameExistingSafariProfile)
+                            .disabled(busy || selectedSafariProfile.isEmpty)
+                    }
+                }
                 if let safariCode {
-                    Text("Введите код в окне расширения Safari. Он действует две минуты.")
+                    Text("Введите код в расширении в окне профиля \(safariCodeProfile). Он действует две минуты.")
                     Text(safariCode).font(.system(.body, design: .monospaced)).textSelection(.enabled)
                         .accessibilityIdentifier("safariPairingCode")
                 }
@@ -627,10 +649,18 @@ struct InstallerView: View {
         safariAction("enable", args: ["--team-id", team])
     }
 
+    private func nameExistingSafariProfile() {
+        let name = selectedSafariProfile
+        guard !name.isEmpty, confirm("Имя прежнего профиля — \(name)?",
+                                    "Укажите имя профиля, который уже подключён к Executor.") else { return }
+        safariAction("name-existing", args: ["--profile", name])
+    }
+
     private func revokeSafari() {
-        guard confirm("Отозвать доступ к профилю Safari?",
+        let name = selectedSafariProfile
+        guard safariProfiles.contains(name), confirm("Отозвать доступ к профилю \(name)?",
                       "Для следующего подключения понадобится новый код.") else { return }
-        safariAction("revoke")
+        safariAction("revoke", args: ["--profile", name])
     }
 
     private func safariAction(_ action: String, args: [String] = [], background: Bool = false) {
@@ -643,16 +673,37 @@ struct InstallerView: View {
             let data = response.output.data(using: .utf8).flatMap {
                 (try? JSONSerialization.jsonObject(with: $0)) as? [String: Any]
             }
+            let update = data?["status"] as? String
+            let refreshedProfiles: [[String: Any]]?
+            if update == "REVOKED" || update == "PROFILE_NAMED" {
+                let result = command(python, ["-B", script.path, "safari-v1", "status"])
+                refreshedProfiles = result.output.data(using: .utf8).flatMap {
+                    (try? JSONSerialization.jsonObject(with: $0) as? [String: Any])?["profiles"] as? [[String: Any]]
+                }
+            } else {
+                refreshedProfiles = data?["profiles"] as? [[String: Any]]
+            }
             DispatchQueue.main.async {
                 if !background { busy = false }
                 guard response.code == 0, let data else {
                     safariStatus = "Не удалось настроить Safari. " + response.output.prefix(500)
                     return
                 }
-                if let enabled = data["enabled"] as? Bool { safariEnabled = enabled }
+                if let enabled = data["enabled"] as? Bool {
+                    safariEnabled = enabled
+                    if !enabled {
+                        safariProfiles = []
+                        safariHasUnnamedProfile = false
+                    }
+                }
+                if let refreshedProfiles {
+                    safariProfiles = refreshedProfiles.compactMap { $0["profile"] as? String }
+                    safariHasUnnamedProfile = refreshedProfiles.contains { $0["profile"] is NSNull }
+                }
                 safariAppInstalled = FileManager.default.fileExists(atPath: safariApp.path)
                 if let code = data["code"] as? String {
                     safariCode = code
+                    safariCodeProfile = args.last ?? ""
                     DispatchQueue.main.asyncAfter(deadline: .now() + 120) {
                         if safariCode == code { safariCode = nil }
                     }
@@ -668,7 +719,10 @@ struct InstallerView: View {
                     "bridge_unavailable": "Локальный мост Safari не отвечает.",
                     "COMPANION_INSTALLED": "Приложение установлено. Откройте его, чтобы настроить расширение.",
                     "REVOKED": "Привязка отозвана.",
-                    "ALREADY_PAIRED": "Чтобы сменить профиль, сначала отзовите привязку.",
+                    "ALREADY_PAIRED": "Этот профиль уже подключён.",
+                    "PROFILE_NAMED": "Имя профиля сохранено.",
+                    "PROFILE_NOT_PAIRED": "Подключение профиля не найдено.",
+                    "PROFILE_REQUIRED": "Выберите профиль Safari.",
                 ]
                 safariStatus = statuses[(data["phase"] ?? data["status"]) as? String ?? ""] ??
                     "Не удалось определить состояние Safari."
