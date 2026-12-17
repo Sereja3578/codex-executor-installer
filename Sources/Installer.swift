@@ -108,7 +108,8 @@ struct InstallerView: View {
     @State private var workspace: URL?
     @State private var operatorPolicy: URL?
     @State private var localReady = false
-    @State private var chromeExtensionID = ""
+    @State private var chromeManualID = ""
+    @State private var chromeRegisteredStoreID: String?
     @State private var chromeDevelopment = false
     @State private var chromeEnabled = false
     @State private var chromeRegistrationDisabled = false
@@ -239,10 +240,15 @@ struct InstallerView: View {
                         Text("Executor читает сайты в неактивных вкладках выбранного профиля. Вход, пароли и CAPTCHA остаются за вами.")
                         Toggle("Использовать распакованное расширение для теста", isOn: $chromeDevelopment)
                             .disabled(busy || chromeEnabled)
-                        TextField("ID расширения Chrome", text: $chromeExtensionID)
-                            .disabled(busy || chromeEnabled)
+                        if chromeDevelopment || chromeStoreID == nil {
+                            TextField("ID расширения Chrome", text: $chromeManualID)
+                                .disabled(busy || chromeEnabled)
+                        }
                         if chromeDevelopment {
                             Text("В выбранном профиле Chrome загрузите распакованную папку, затем скопируйте ID с карточки расширения.")
+                                .foregroundStyle(.secondary)
+                        } else if chromeStoreID != nil {
+                            Text("Установите расширение из Chrome Web Store, затем подключите Chrome и введите код в расширении.")
                                 .foregroundStyle(.secondary)
                         }
                         HStack {
@@ -284,9 +290,6 @@ struct InstallerView: View {
         }.frame(minWidth: 690, minHeight: 650)
         .onAppear {
             keySaved = keychainHasKey()
-            if let identifier = Bundle.main.object(forInfoDictionaryKey: "ExecutorChromeExtensionID") as? String {
-                chromeExtensionID = identifier
-            }
             refreshChromeStatus()
             safariAppInstalled = FileManager.default.fileExists(atPath: safariApp.path)
             if hasV1 { safariAction("status", background: true) }
@@ -463,6 +466,15 @@ struct InstallerView: View {
             success: "Выделенный профиль Codex подключён. Откройте Codex с профилем codex-executor и проверьте список инструментов.")
     }
 
+    private var chromeStoreID: String? {
+        chromeRegisteredStoreID ??
+            Bundle.main.object(forInfoDictionaryKey: "ExecutorChromeExtensionID") as? String
+    }
+
+    private var chromeExtensionID: String {
+        chromeDevelopment ? chromeManualID : chromeStoreID ?? chromeManualID
+    }
+
     private var validChromeID: Bool {
         chromeExtensionID.range(of: "^[a-p]{32}$", options: .regularExpression) != nil
     }
@@ -537,10 +549,11 @@ struct InstallerView: View {
                 if let phase = data["phase"] as? String { chromeRegistrationDisabled = phase == "disabled" }
                 if action == "reset-registration", data["phase"] as? String == "not_configured" {
                     chromeDevelopment = false
-                    chromeExtensionID = Bundle.main.object(forInfoDictionaryKey: "ExecutorChromeExtensionID") as? String ?? ""
+                    chromeManualID = ""
+                    chromeRegisteredStoreID = nil
                 }
                 if let url = data["store_url"] as? String, let parsed = URL(string: url) {
-                    chromeExtensionID = parsed.lastPathComponent
+                    chromeRegisteredStoreID = parsed.lastPathComponent
                 }
                 if let code = data["code"] as? String {
                     chromeCode = code
