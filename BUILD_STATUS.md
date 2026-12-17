@@ -1,3 +1,53 @@
+# Local build 35: short stdio polling waits
+
+Private source 83261df5ab8c251d04ee1eedfabf3b669585a5d3.
+Scoped private source 621deb003625302c8588e0d9f74ea832e86d9570; project trees match.
+Archive SHA-256 0038199028d21c0671087e16047393b595573cff27ab8529a1baab4dcbb43c95.
+Payload SHA-256 5ca1a02788b7d17af740cb52c2e032456471e811e33185e2a362db5671acb303.
+Exact allowlist, all embedded hashes, source parity and installer version passed.
+Safari companion remains development-signed 0.1.14; Chrome Store ID is embedded.
+
+The installed stdio frontend now limits the blocking polling portion of each
+wait to 5000 ms. Larger valid timeouts remain upper bounds; the caller repeats
+normal timed_out replies on the same task/session/observer ID. Invalid original
+arguments still reach the validator. Local TaskService and private HTTP retain
+up to 60000 ms. The tunnel's initialization, response-correlation and serialized
+connection safeguards remain unchanged; parallel model execution remains paused.
+
+57 MCP/Task/HTTP tests passed. The real hosted probe requested 60000 ms on a
+future scheduled task: wait returned timed_out in 6.799 seconds, a concurrent
+status returned ready in 6.709 seconds. Both avoided the 20-second timeout. The
+test task was cancelled and its grant revoked before its occurrence; no native
+thread or turn was created. This narrows one confirmed queueing cause and does
+not prove the absence of every network fault. Source/runtime parity, healthz and
+readyz 200, actual 42-tool catalog with wait-slice guidance and hosted ready passed.
+Official rollback transaction v1-update-88954967e6834a18be783c6a9130487e is retained.
+
+The ordinary daily shopping automation independently completed two stages using
+saved Adaptive candidates and a 200 bp owner schedule budget. Both complete
+results and native browser/Gmail evidence were verified; no owner mode/model
+question was required. The daily automation was not changed by this development.
+SQLite test-only direct inspection now uses the existing store lock. An editing
+mistake in an intermediate test patch was corrected; all original operations and
+string literals were checked through normalized AST comparison in 24 files.
+59 Book persistence/Setup tests then passed. The new full regression is running.
+
+Safari's MyProjects cold-read failure remains open. The extension is currently
+disabled after a lifecycle diagnostic; automatic re-enable clicks had no effect.
+Owner re-enable is pending. Unsigned-extension protection was not changed.
+User tabs and broker grants are retained; Americor has not been paired.
+
+Receipts: Executor runtime temp/hosted-wait-slice-acceptance-O1xMRnfa/,
+temp/stdio-wait-slice-regression-AD8LFFWH/,
+temp/live-schedule-observation-3PBPNTaq/,
+temp/sqlite-test-edit-preservation-bkpp5a55/ and
+temp/sqlite-fixture-preserved-sdW79PQe/.
+Installer receipt: installer runtime temp/build35-stdio-wait-GbnOHLl9/.
+The installer remains an unsigned local candidate without clean-Mac acceptance,
+notarization or binary publication.
+
+---
+
 # Local build 34: expiring Safari reads and native completion diagnostics
 
 Private source d9c5f98a0e5307bd5fd2d49a3161eabda14f3d62.
