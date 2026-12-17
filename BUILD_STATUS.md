@@ -1,3 +1,77 @@
+# Local build 30 with Safari 0.1.9 browser-task wake experiment
+
+Private source 5abe4f919c541cf46507896c49c531e6974d15a7.
+Scoped private source afb6dac315475285752b95907f231ff2ca84ed7c.
+Archive SHA-256 ceb4c96f6d80fb21ac1401c606f77d27e924941dbeb81c7bb18d8c19d92939b1.
+Payload SHA-256 b746b4d4fe74a9e8862a8aa7a0d135e8d9c4c3ba92d9d4402211af51bda4a06e.
+Exact archive allowlist, all file hashes, source parity and installer version passed.
+
+Official update-v1 installed the quota guard correction and preserved the tunnel.
+The first update correctly rejected our own keep-awake helper's runtime working
+directory. That helper was safely replaced with one running in registered temp,
+and the independent retry succeeded. Transaction
+v1-update-3b1e6a3d86ff4b61b58b3ef8a10c1121 preserves rollback evidence.
+Health and readiness returned 200; hosted status returned ready, Adaptive and
+resource guards enabled. Native tools/list includes schedule_manage. This chat's
+cached connector toolset still omits that tool; front-door refresh is outstanding.
+
+Safari 0.1.9 is installed with its development signature and retained grants.
+It yields through a MessageChannel task before the native status request.
+The first two inactive-Safari rounds completed six of six hidden page reads.
+Longer multi-profile acceptance remains in progress. Nine JavaScript tests passed.
+The installer remains an unsigned local candidate, with no clean-Mac verification
+or binary publication. Update receipts are in Executor runtime
+ temp/quota-safari019-install-retry.PGhm69QZ/; live browser receipts are in
+ temp/safari019-background-zklv46mh/.
+
+---
+
+# Local build 29 with quota telemetry latency correction
+
+Private source 9809f5a, scoped source fd19825b3cff8f85cebafab91e2816dc6e5f9ec1.
+Archive SHA-256 897c4ba9836ef14d098eeb708b43988631bb42d719de109a82c2d59bdb3936fd.
+Exact archive allowlist, all payload hashes and Safari background.js parity passed.
+The signed Safari companion is 0.1.8. This intermediate archive is local and unsigned.
+
+A reproducible 2.2-second live quota reply exposed the old two-second timeout.
+The correction uses half the configured freshness window, capped at ten seconds,
+and preserves the original stale-data deadline and retry opportunity. The quota,
+budget-resume and scheduling regression suites passed 99 tests. This does not
+prove the cause of the historical shopping stop, whose private quota reply was
+not retained. Installed end-to-end acceptance of the correction remains separate.
+
+Safari 0.1.8 completed eight of nine background reads over three rounds.
+Personal missed the first request. Later successful reads took about 10–50 seconds.
+Multi-profile reliability remains open. Receipts are in Executor runtime
+ temp/safari-background-repeats.UDGjr1V5/ and temp/quota-latency-final.AXkLqaM6/.
+Installer staging is temp/safari-quota-build29.WHvaXMT9/.
+
+---
+
+# Local build 28 with Safari 0.1.7 callback experiment
+
+Private source 5b22a41, scoped source 3df3526c5c0d068789496060df9d2423756ea4ac.
+Archive SHA-256 949f484b56707e5f61de043d013657edd96ebcdb7a48a29ba33ca5df329f83f1.
+Exact archive allowlist, file hashes, payload and background.js parity passed.
+
+The signed 0.1.7 companion was installed by official commands. The first
+sequential live reads succeeded for Personal in 0.81 seconds and MyProjects
+in 12.84 seconds, while Stream MTS timed out at 75 seconds. This is partial
+acceptance. The wake callback now yields before its native call, and the
+JavaScript regression checks that ordering. Nine JavaScript tests passed.
+
+Intermediate 0.1.6 added a safe diagnostic getter. Personal's live getter
+identified a native_status timeout. Manual native calls in the same page
+returned PAIRED in 19 ms and 11 ms, including the bounded helper.
+Stream MTS 0.1.7 instead reported idle with no recorded failure, so 0.1.8
+adds safe native/grant/poll outcome fields for early-return diagnosis.
+
+Executor receipts are in temp/safari-016-candidate.waExPTSn/ and
+temp/safari-017-candidate.wMy1zpMP/. Build staging is in installer runtime
+temp/safari-callback-build28.Ujnmcw2g/. The installer is unsigned locally.
+
+---
+
 # Installed build 27 with Safari 0.1.5 bounded browser waits
 
 Private source 36e84f1, scoped source adb955fb1c118fe1de4fab7125658d7fac29f080.
