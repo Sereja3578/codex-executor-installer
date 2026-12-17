@@ -30,8 +30,15 @@ with zipfile.ZipFile(archive) as z:
     safari_root = root + 'Resources/ExecutorSafari.app/Contents/'
     safari_files = {n[len(safari_root):] for n in z.namelist() if n.startswith(safari_root)}
     if release.get('safari_team_id'):
-        assert {'Info.plist', 'Helpers/ExecutorSafariXPC', 'Helpers/ExecutorSafariWake',
+        assert {'Info.plist', 'Helpers/ExecutorSafariXPC', 'MacOS/ExecutorSafari',
                 'PlugIns/ExecutorSafari Extension.appex/Contents/Info.plist'} <= safari_files
+        safari_info = plistlib.loads(z.read(safari_root + 'Info.plist'))
+        extension_info = plistlib.loads(z.read(
+            safari_root + 'PlugIns/ExecutorSafari Extension.appex/Contents/Info.plist'))
+        assert safari_info['ExecutorSafariWakeExtensionID'] == extension_info['CFBundleIdentifier']
+        packaged_background = z.read(
+            safari_root + 'PlugIns/ExecutorSafari Extension.appex/Contents/Resources/background.js')
+        assert packaged_background == (source / 'executor/safari-extension/background.js').read_bytes()
     else:
         assert not safari_files
     assert payload.V1_CHROME_PAYLOAD_FILES <= actual
