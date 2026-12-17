@@ -1,3 +1,30 @@
+# Installed build 27 with Safari 0.1.5 bounded browser waits
+
+Private source 36e84f1, scoped source adb955fb1c118fe1de4fab7125658d7fac29f080.
+Archive SHA-256 f38a0264c0f7bbf8bec5becb57f816e41e55b3616cfe1d22c7e7c47d959c0bf5.
+The canonical companion build passed signing and official installation.
+The existing Executor runtime manifest still matches, health/readiness are 200,
+and hosted executor_status returned ready. All three profile grants survived.
+
+Eighteen Python Safari tests and nine JavaScript tests passed. They include a
+stalled poll, queued wake, timeout recovery, ignored late reply and late-result
+cleanup. The packaged archive passed all file hashes, payload and background.js
+source parity checks. The installer remains an unsigned local candidate.
+
+The live sequential probe returned BROWSER_OFFLINE for Personal and MyProjects
+after 75 seconds, and Example Domain in a hidden tab for Stream MTS in 28.60
+seconds. The subsequent Personal inspector reported manifest version 0.1.5.
+An earlier 0.1.4 inspector had confirmed checking=true and wakePending=true
+despite a valid grant, successful manual poll and minute alarm. The exact
+operation underlying that historical stall is unknown. Stability remains open.
+No worker model was started for these browser probes.
+
+Executor receipts are in temp/safari-015-candidate.zIyjDlti/ and the earlier
+temp/safari-inspector-probe.HMGlUf5y/inspector-findings.json. Installer staging
+is in temp/safari-stall-build27.yDVit1af/. Debugger windows were closed after use.
+
+---
+
 # Installed build 26 with Safari 0.1.4 recovery and diagnostics
 
 Private source revision 5fdab9362a82e878ff6685a185017b654c497663.
