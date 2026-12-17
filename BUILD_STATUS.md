@@ -1,3 +1,43 @@
+# Local build 34: expiring Safari reads and native completion diagnostics
+
+Private source d9c5f98a0e5307bd5fd2d49a3161eabda14f3d62.
+Scoped private source 567538e4c86e690af05a9d52fd75a9f79cabf687.
+Archive SHA-256 9c0587c0b28370d6e9dc4707af55efb553b5a0e6214dc82138214dfa3538a965.
+Payload SHA-256 d15797f256eede2d58876ace6c2e059d590f8db3f059c3f8603b82ff22b97d7d.
+Exact archive allowlist, embedded hashes, source parity and version checks passed.
+The development-signed universal companion is Safari 0.1.14. Chrome Store ID is
+embedded; no manual extension-ID input is required for the Store path.
+
+Native callbacks now wait at most 70 seconds. Browser/storage operations stay
+bounded at 10 seconds. Once-only READ jobs carry the broker's remaining lifetime;
+expired jobs cannot navigate or return page text, including after tab cleanup.
+Native request completion runs on the main queue with safe timing diagnostics.
+Nineteen staged JavaScript and nineteen Python Safari tests passed.
+
+Installed background acceptance remains incomplete: Personal and Stream MTS read
+the local fixture hidden in 1.16 and 0.71 seconds; MyProjects returned OFFLINE at
+75 seconds. All 80 measured native completions were nonexpired, at most 41 ms.
+The lifecycle diagnostic then disabled the extension; automated re-enable clicks
+had no effect. An owner request to re-enable it is pending. The existing unsigned-
+extension setting was observed off and was not changed. Profile grants and user
+tabs remain preserved. This candidate is not a claim of Safari stability.
+
+The official Python update preserved tunnel identity and owner settings. Payload
+parity, healthz/readyz 200 and hosted ready passed. Chrome independently read an
+owned background fixture after the update in 0.62 seconds. A full Python
+regression is still running; the earlier observer-fixture race has a targeted
+26-test pass without changing product revision guards.
+
+Receipts: Executor runtime temp/safari-0114-install-kcg5aQRv/,
+temp/safari-0114-cold-background-tU1P59Hz/,
+temp/safari-lease-cleanup-LzS0aWbq/ and
+temp/chrome-post-update-check-QqdlJEqK/. Installer build receipt is
+installer runtime temp/build34-lease-zzFr7R16/.
+This is an unsigned local installer candidate, without clean-Mac acceptance,
+notarization or binary publication.
+
+---
+
 # Installed build 33 with bounded Safari wake notifications through completion
 
 Private source cc53e9db5d2f6daf89a5c783c5c448f8b6e0e32c.
