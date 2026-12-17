@@ -30,7 +30,15 @@ question was required. The daily automation was not changed by this development.
 SQLite test-only direct inspection now uses the existing store lock. An editing
 mistake in an intermediate test patch was corrected; all original operations and
 string literals were checked through normalized AST comparison in 24 files.
-59 Book persistence/Setup tests then passed. The new full regression is running.
+59 Book persistence/Setup tests then passed. Final frozen-source regression on
+ec656c458bbc711d5ec2fc9e98f7fafcbf461b2a passed: 1798 passed, 3 skipped,
+zero failures in 1411.01 seconds. HEAD and clean project status matched before
+and after. Later changes from product source 83261df are test/documentation only;
+the local build35 archive was rechecked against current canonical payload and
+passed exact allowlist/hash/source parity with the same archive SHA above.
+Receipt: Executor runtime temp/autonomy-final-start-barrier-regression-ExOtj86g/.
+Two skipped long legacy checks previously passed separately; the real-login
+model checkpoint remains opt-in and was not run in this full series.
 
 Safari's MyProjects cold-read failure remains open. The extension is currently
 disabled after a lifecycle diagnostic; automatic re-enable clicks had no effect.
