@@ -1,3 +1,32 @@
+# Local build 41: clear preparation history
+
+Private product source a1e40b8015a759156999b977833b05781b2547ad.
+Archive SHA-256 213185b7c40e188f5f438f118a3b338d4830f27cd476a0afcceb540b2f2bbc6a.
+Payload SHA-256 6ebc5ab9f0046680173c7a6d10d54966d33c10a022234f135a726c8cc4fab034.
+Version 0.4.0 build41, universal arm64/x86_64. Exact allowlist, file hashes,
+source parity and no-state/no-secret checks passed. Browser companions and
+pairings are unchanged; this update changes only the task-view data projection.
+
+Known catalogue freshness and controller model-choice entries now render as
+preparation actions. Later selection or native model evidence marks them
+completed. Unknown routing failures remain diagnostic; original event codes,
+revisions, journals and execution/approval/budget rules are preserved. Legacy
+start events receive a stage only from exact thread/turn correlation.
+The existing content-addressed card renderer is unchanged, so another client
+schema refresh is not needed for this wording change.
+
+27 focused view/plan tests and actual JavaScript bridge checks passed. The main
+hosted connector confirmed readable resolved preparation, exact actual model and
+unchanged task revision. After the owner's requested tools refresh, a separate
+metadata-only probe preserved both plan stages and was cancelled before model
+startup. Source/runtime plan empty, health/ready200; official rollback transaction
+v1-update-4d94b8f77b3b4df2be7640dc8fbd1b55 retained.
+
+The archive remains an unsigned local candidate. No private payload or binary
+publication, notarization or clean-Mac claim is made.
+
+---
+
 # Local build 40: readable task progress and stage models
 
 Private product source e5ec8dc6d012663b16f4fd2603945658759d5d4f.
