@@ -1,3 +1,29 @@
+# Local build 44: quota settlement and unused-thread recovery
+
+Embeds private source `722124bde034a06881dcb6f9d9b431e6d9d073a1`.
+Version 0.4.0 build44, universal arm64/x86_64. Exact allowlist, all hashes,
+source parity, installer version and no-state/secrets checks passed.
+
+- Archive SHA256: `d9b7bc139663f8b2902a2df5a65704b1be450a8b3e981c9f122ad740561e25f3`
+- Payload SHA256: `bae67c6713cfaaed76e4e83c78dc75925f070d1149332b2db215b3efd442a980`
+- Confirmed stopped allocations retire from pending headroom after a fresh
+  post-stop provider sample; active, uncertain and unproven legacy rows stay held.
+- Proven unused initial threads recover in the same task; unknown writes never replay.
+- Existing explicit task-budget approval may be relayed without asking again.
+- Guarded updates preserve an idle initial error checkpoint, its history and budget.
+- Full frozen Executor regression:1844 passed,3 skipped. Installer follow-up:
+  54 passed, covering exact inventory, earlier inventory compatibility, update,
+  rollback and rejection of active/uncertain states. No later Executor code changes.
+- Official local update transaction: `v1-update-1574cec111764a1e941e02404fa35650`.
+  Source/runtime parity, health/ready200 and real hosted connector passed.
+  Original task recovered without inference and admitted its original read-only
+  first stage with the same model, plan, cycle and7% limit. No duplicate task.
+- Main ChatGPT tools refreshed in the existing authorized browser; updated
+  recovery guidance and current card resource confirmed in the200 response.
+
+Chrome Store ID and Safari0.1.15 unchanged. Unsigned local candidate; no archive
+or private payload publication. Clean-Mac acceptance is not claimed.
+
 # Local build 43: screenshot replies in the task card
 
 Embeds private source `58140c1adca1ba2a42812d15de8d856627f29306`.
