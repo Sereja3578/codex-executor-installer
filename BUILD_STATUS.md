@@ -1,3 +1,19 @@
+# Local build 42: saved task-card resource compatibility
+
+Embeds private source `d55eba7287a2aa683e78ac43f7218f3173f2600f`.
+Version0.4.0 build42, universal arm64/x86_64. Exact allowlist, all hashes,
+source parity and no-state/secrets checks passed.
+
+- Archive SHA256: `97492875800bd03917fdd1017a0552711578576e1b32cc0ee77d70ac22ce2bb2`
+- Payload SHA256: `b13477f388eb8fb2836f87a664565eb422d2b5c2b366a4a5b78ec1fc17da4108`
+- Chrome Store ID and Safari0.1.15 companion unchanged.
+- Current task UI is returned for strictly scoped saved task-hash resource aliases;
+  UI negotiation, policies and settings-resource exact matching remain intact.
+-32Python checks and Node bridge checks passed. Actual signed-in ChatGPT showed
+  the new target task card and refreshed an older saved card after reload.
+
+Unsigned local candidate. No archive/private payload publication.
+
 # Local build 41: clear preparation history
 
 Private product source a1e40b8015a759156999b977833b05781b2547ad.
