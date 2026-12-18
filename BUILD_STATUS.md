@@ -1,3 +1,36 @@
+# Local build 40: readable task progress and stage models
+
+Private product source e5ec8dc6d012663b16f4fd2603945658759d5d4f.
+Archive SHA-256 3ac2e77aa3dafad828ff98450f4dc0040729a1ec38d655aa6959b94378da8f64.
+Payload SHA-256 842b737afeb42d0c9040ffdcddcaadb75c6192a7cb5632bb22794b9b188e8e5f.
+Installer version 0.4.0 build40, universal arm64/x86_64. Exact archive allowlist,
+all hashes, source parity and no-state/no-secret checks passed. Safari remains
+development-signed 0.1.15 and the Chrome Store ID remains embedded.
+
+The task card now shows a bounded action feed and an advisory stage plan with
+provisional, routing-selected and native-reported models. It flags discrepancies,
+keeps future Adaptive assignments provisional and does not change execution,
+approval, review-cycle or budget policy. Identical account-window aliases render
+once. Internal quota allocations are explained separately from spent credits,
+with state totals when captured. Browser control markers are hidden from public
+notes without changing original journals. Empty/uncertain browser results are
+labelled explicitly. UI polling itself invokes no model.
+
+122 focused contract/card/context/payload tests passed. Additional quota tests,
+real JavaScript bridge boundary checks and hidden-browser initial/reload checks
+passed. These are scoped evidence after the earlier1812-test full baseline;
+no new full-suite claim is made. Official local runtime update transaction
+v1-update-10d81271d3374d2cb2ea36cd8c3f470f is retained. An initial guarded update
+was refused while the own isolated UI host kept the common routing supervisor
+alive; stopping only that fixture allowed the unchanged official updater to pass.
+Source/runtime parity, health/ready200 and the main hosted data projection passed.
+Clients caching an older input schema need Refresh tools once to send work_plan.
+
+The archive remains local and unsigned. No binary/private payload publication,
+notarization or clean-Mac acceptance occurred.
+
+---
+
 # Local build 39: complete MCP inputs and approved Adaptive routing
 
 Private product source 22a7b07a2c3513a5fc535ab27f1b34ca02221cb8.
