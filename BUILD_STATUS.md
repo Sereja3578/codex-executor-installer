@@ -1,3 +1,15 @@
+# Local build 46 — Adaptive model statistics and task progress
+
+Installer 0.4.0 build 46 for arm64 and x86_64 embeds source
+`85291b349deb9cb86ce71f560a6fd9a087a9da00`, V1 schema 4.
+
+- Archive SHA256 `d237059e52a23aba4f41d20c4a4cfc2c97045d75993af8470cdd5f418c69b800`
+- Payload SHA256 `d14182cfea46395a4e472756195849446fcf7b27bc60d42247d89d571f229dc8`
+- Exact file inventory, individual hashes, version and browser payload checks passed.
+- The installed service matched all 146 payload files. ChatGPT displayed the
+  Adaptive shortlist and all eleven statistics panels expanded and collapsed.
+- Unsigned local candidate. Clean Mac acceptance and distribution remain pending.
+
 # Local build 45: long response with weekly-only quota
 
 Embeds private source `2ae9f417460f52edfd690f1bfefe81185eaa186f`.
