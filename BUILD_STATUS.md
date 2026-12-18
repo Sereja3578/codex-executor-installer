@@ -1,3 +1,88 @@
+# Local build 39: complete MCP inputs and approved Adaptive routing
+
+Private product source 22a7b07a2c3513a5fc535ab27f1b34ca02221cb8.
+Archive SHA-256 8b0f7b70345fcec95f1558b01c8acfcc908d547916993073aff03f8f773a7a84.
+Payload SHA-256 97533c3217e456eca92b52307157e1a0c52e37cd448451e5623d427e67547f63.
+Exact archive allowlist/hash/source parity passed. Build 39 includes complete
+root oneOf input variants for connector clients, embedded Chrome Store ID and
+development-signed Safari 0.1.15. The installer remains version 0.4.0, build 39,
+universal arm64/x86_64 and local only; no archive or private payload was published.
+
+The current owner-approved routing migration preserves all nine model/effort
+pairs, Fixed settings, permissions and quotas. Quality weight is 1, switch 0.1,
+cost/time 0; the configured external Coding Agent Index is a dated quality proxy,
+not independent quality calibration or subscription-credit savings evidence.
+Standard setup migration/verify/apply completed at revision 33. Actual hosted
+guidance and setup receipt replays passed after the owner's tools refresh.
+
+A real single-stage Adaptive task selected gpt-6.3-astra/high by sourced MCDA,
+fixed a disposable arithmetic fixture, passed both unchanged unit tests and read
+Personal, MyProjects and Stream MTS through native Safari MCP, each OK/hidden.
+Native events were independently checked; 200 bp owner preapproval was preserved.
+This supplements the model-free 12/12 isolation, 6/6 idle and 3/3 native MCP
+acceptance reported below. No Americor pairing or parallel model processing.
+
+Official runtime transaction v1-update-7c2886745d0f4989a8d9240355e33136 and its
+rollback data are retained. Runtime/source payload parity, health/ready and the
+42-tool hosted catalog passed. The owner-local routing configuration is not
+embedded in the archive. Daily shopping automation and its 200 bp grant remain
+unchanged. Full-regression outcome is recorded in the final source acceptance
+report; historical running statements below are superseded by that report.
+
+Developer ID signing, notarization, clean-Mac acceptance, public binary release,
+longer soak and empirical routing savings remain separate deferred work.
+
+---
+
+# Local build 38: verified Safari profile isolation and idle reads
+
+Private product source d12da626b4c40403178efadaac7659fa80c9a589.
+Scoped private source caa34967437e835c49c7635b2b531de40d34285e; project trees match.
+Archive SHA-256 2cb68ee6e776b86b2054ad5a62119904f826fa16292ce4a0e51a87b4c05f6187.
+Payload SHA-256 36efc0f6601e3eac69681374e76bf265e58a51cce65845ef78df6334da3eca7b.
+Exact archive allowlist/hash/source parity passed. Build 38 contains the embedded
+Chrome Store ID and development-signed Safari 0.1.15; it updates README/AGENTS
+with the current verified browser contract.
+
+Native Safari requests use separate Ports, random echoed rpcId and a bounded
+10-second deadline. Only the matching reply settles the request; its port closes
+after success, disconnect or timeout. Native profile identity, grant checks,
+once-only READ delivery and expiry checks remain enforced. No uncertain operation
+is replayed through a second transport. The native handler accepts original
+callback requests so an in-flight pre-upgrade client can finish.
+
+Verified on the real Mac without opening Web Inspector:
+- 12/12 set/read/clear operations across Personal, MyProjects, Stream MTS and Chrome;
+  all distinct synthetic markers remained isolated and cleanup was confirmed.
+- 6/6 Safari reads after two separate 150-second idle intervals.
+- 3/3 reads through the real Codex App Server MCP adapter, with a fresh isolated
+  CODEX_HOME and zero turn/start calls; authentication was not copied.
+Some successful Safari reads took up to 30.96 seconds. This bounded acceptance
+does not prove every future Safari scheduling state or a long production soak.
+A previously remaining local Personal fixture key was also removed.
+No passwords, cookies or real-account storage were read.
+
+Swift native envelope validation passed, 20 Python Safari tests and 19 JS checks
+passed, including distinct request nonces and per-port cleanup. The earlier full
+Python suite passed 1798 tests on ec656c4; that is a separate baseline. A new full
+frozen-source regression on d12da62 is running; do not claim its outcome yet.
+
+Official runtime backups v1-update-1cac2ed5d51c48dbb62a816c87847b01,
+v1-update-6595b99a36ce4ee490a0d3dbce6dd25d and
+v1-update-85e0fde7f65d4ff3b85171b8cb4f990f are retained. Installed parity,
+health/ready 200, 42-tool catalog and hosted readiness were verified.
+Receipts: Executor runtime temp/safari-native-port-tests-Exw4fx0R/,
+temp/safari-0115-port-install-ayA0jkDG/,
+temp/safari-0115-profile-isolation-TOU7TAhg/,
+temp/safari-0115-idle-acceptance-qkeox0q6/ and
+temp/safari-0115-native-mcp-acceptance-schnxt3q/.
+
+The archive remains local: unsigned installer candidate, no notarization,
+clean-Mac claim or binary publication. Americor is not paired; parallel model
+processing remains paused. Saved routing settings and daily schedule are unchanged.
+
+---
+
 # Local build 35: short stdio polling waits
 
 Private source 83261df5ab8c251d04ee1eedfabf3b669585a5d3.
