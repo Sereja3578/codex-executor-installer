@@ -1,3 +1,26 @@
+# Local build 45: long response with weekly-only quota
+
+Embeds private source `2ae9f417460f52edfd690f1bfefe81185eaa186f`.
+Version 0.4.0 build45, universal arm64/x86_64. Exact allowlist, all hashes,
+source parity, installer version and no-state/secrets checks passed.
+
+- Archive SHA256: `3bb5e6dea5b98c1f14dfa464e3b59085a203da49c018c5a0e3f51b45cb9d36b2`
+- Payload SHA256: `34821f3317fdb1218d49920ea65373c619aa69623d856956cddb66828b1474ba`
+- With a weekly-account-only policy, a long final answer no longer receives an
+  implicit60-second native token-freshness deadline. Fresh account quota and
+  all configured native token/context/aggregate/explicit usage-age limits remain.
+- Baseline full regression:1844 passed,3 skipped. Later scoped guard/recovery/
+  stop/resume checks:128 passed in87.92s. The later guard is not claimed in the full.
+- Official update: `v1-update-006728a6160e459aa00867083ea029b1`.
+  Source/runtime parity and health/ready200 passed; original owner resume relayed.
+- Original task595e6036 reached a normal result/controller checkpoint. All three
+  result pages read; canonical input/plan/cycle/model and original7% preserved.
+  Independent evidence checks passed; controller accepted the audit and continued
+  the same task. The entire Project Init task is still in progress.
+
+Chrome Store ID and Safari0.1.15 unchanged. Unsigned local candidate; no archive
+or private payload publication. Clean-Mac acceptance is not claimed.
+
 # Local build 44: quota settlement and unused-thread recovery
 
 Embeds private source `722124bde034a06881dcb6f9d9b431e6d9d073a1`.
