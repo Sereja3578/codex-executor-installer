@@ -1,3 +1,20 @@
+# Local build 43: screenshot replies in the task card
+
+Embeds private source `58140c1adca1ba2a42812d15de8d856627f29306`.
+Version0.4.0 build43, universal arm64/x86_64. Exact allowlist, all hashes,
+source parity, installer version and no-state/secrets checks passed.
+
+- Archive SHA256:`3cac293d71b472c87b1b74b84b81101a0c0d294ddcd563286922fb14cac6553d`
+- Payload SHA256:`89c30283836faf045f763c2687479c51bc2925f5dda93033b1e03feef4055ea6`
+- Visible screenshot section, current-question explanation, paste and single-image drop.
+- Explicit answer submission, image bounds and existing reply authority unchanged.
+-58Python checks plus Node bridge scenarios passed. Hidden IAB paste prepared a
+  synthetic PNG and explicit answer delivered one localImage and text to the fixture.
+  The browser chooser timed out; file selection is not claimed as independently verified.
+
+Chrome Store ID and Safari0.1.15 unchanged. Unsigned local candidate; no archive
+or private payload publication.
+
 # Local build 42: saved task-card resource compatibility
 
 Embeds private source `d55eba7287a2aa683e78ac43f7218f3173f2600f`.
