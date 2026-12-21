@@ -1,3 +1,14 @@
+# Local build 54
+
+Installer 0.4.0 build 54 packages Executor 1.1.0 with background Safari form diagnostics, weekly quota recovery and continued controller monitoring after opening a task card.
+
+- Canonical source revision `19e17b2598289d6363170a9ddd34689a7fdf8373`
+- Equivalent private GitHub revision `a50d2d21a2c0341dc1304dff4cff29a70e192d18`
+- Archive SHA-256 `0a53bb7a2d8f48b908d7f5aeaf1c28d04cab76ad228538ec6d35273f5b3e19d3`
+- Payload SHA-256 `f40cc3f42ef9bebbd1fba8a164cf8b4e7d98bedcde9c733f776c18218d4d6161`
+
+Verified all 149 payload files against the installed runtime and local archive. The unsigned installer candidate was built for arm64 and x86_64.
+
 # Local build 53
 
 Universal installer 0.4.0 build 53 embeds the updated Safari worker for
