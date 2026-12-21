@@ -1,3 +1,17 @@
+# Local build 48
+
+Universal installer 0.4.0 build 48 embeds Executor 1.1.0 and Safari companion
+0.1.23 (native build 1.1.23). The installed Safari worker supports
+profile-attested label matching with Apple Events for unselected tabs.
+
+- Source commit `922372b5864ab9b3a1e49f53eb9a65983d746f68`
+- Equivalent private GitHub commit `1cf65bd091f5191404a0fdb334aa2c705b984e8c`
+- Archive SHA-256 `6d97a6696629844bad3ebf7c6101806772df56d574186ae34e4ff7ad4123cec2`
+- Payload SHA-256 `0518b1941396d78fdf4ca31400604c4b069f30e50bb0a8377786706c0fbe8fec`
+
+Verified all 147 embedded payload files and companion resources against source.
+The unsigned installer candidate remains local.
+
 # Local build 47
 
 Universal installer 0.4.0 build 47 embeds Executor 1.1.0 with active-turn text steering and explicit weekly task budget increases.
