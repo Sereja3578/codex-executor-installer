@@ -1,3 +1,15 @@
+# Local build 53
+
+Universal installer 0.4.0 build 53 embeds the updated Safari worker for
+Executor 1.1.0. Inspected controls keep an identity tied to their DOM node.
+WebKit tests verified selection between identical labels and rejection after
+replacement. The local archive passed payload and source parity checks.
+
+- Canonical source revision `18bedf355621815e35183dbed21a37a9428520b6`
+- Equivalent private GitHub revision `d0d960bea8a8248c8e7abf81e1d805fb70ac3b68`
+- Archive SHA-256 `4f59ed03cc204a0ecb11e4d7b362288d6c174867ac5c88c5ecb3b5e585b75d9b`
+- Payload SHA-256 `58a8bf78c605a696ddf51d74aa9ab221930c101c5627b431447bebd05f6b9588`
+
 # Local build 52
 
 Installer 0.4.0 build 52 packages Executor 1.1.0 and Safari companion 0.1.26
