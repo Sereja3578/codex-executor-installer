@@ -1,3 +1,16 @@
+# Local build 51
+
+Installer 0.4.0 build 51 packages Executor 1.1.0 and Safari companion 0.1.25
+(native build 1.1.25). The tab list handles HTTPS sites with explicit ports
+and provides a selection-only handle for the initially selected opaque tab.
+
+- Source commit `1805bc617411ba99bae9810814cf216cf0f08c51`
+- Equivalent private GitHub commit `31f99ebdcc8663339b343f711eece2b4ab55d05d`
+- Archive SHA-256 `9f7ef42b26d06c6e7bb66b170e1a98ab4cdd282d1cd9204bd7c7fb2857d4ecce`
+- Payload SHA-256 `396c93bc6b856992550b85eda838fde82e03830d885e8b6a8c6e51786a06bb1e`
+
+Verified runtime and packaged extension resources against source. Archive local.
+
 # Local build 50
 
 Universal installer 0.4.0 build 50 embeds Executor 1.1.0 and Safari
