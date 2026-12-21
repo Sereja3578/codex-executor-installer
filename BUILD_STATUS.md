@@ -1,3 +1,14 @@
+# Local build 47
+
+Universal installer 0.4.0 build 47 embeds Executor 1.1.0 with active-turn text steering and explicit weekly task budget increases.
+
+- Canonical source revision `360db7929a78ff66c4f2eb45c6cede7f8f1330df`
+- Equivalent private GitHub source revision `92d4a56fad422e0412798d8c39b63a8511521683`
+- Archive SHA-256 `97ad346ad6ed62e72f48720a687160bcb4457d3a0d94ad452f8215c1c79c3ed9`
+- Payload SHA-256 `024e6f34a6dd55c9d1d6178e60590b406760557050ba8df0316d0876496cd2ea`
+
+Local archive inventory and file hashes verified against the private source. The archive is an unsigned local candidate. Clean-Mac acceptance remains pending.
+
 # Local installer candidate — Adaptive catalog setup
 
 Installer 0.3.0 embeds Codex Executor 1.0.0-dev, payload schema 4.
