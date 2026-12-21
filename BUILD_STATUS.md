@@ -1,3 +1,18 @@
+# Local build 49
+
+Universal installer 0.4.0 build 49 embeds Executor 1.1.0 with background Safari
+interaction tools. The worker discovers page controls, follows links, fills
+fields and editors, operates selections and submits forms in a paired tab.
+
+- Source commit `885a7f2fd9f6789676200d5b7d526be5c02bbd3e`
+- Equivalent private GitHub commit `065b21a46c14a0e4dc25b7e38bee5c17f9fbabb1`
+- Archive SHA-256 `fb94272156526b1df65a32edda9b4aaa9067966eb7acd0b0b78679efdb083144`
+- Payload SHA-256 `5d58e22d075fc9da79934a8c66fb86fa3d8bca271885eb791504e872cb5384e5`
+
+Verified the embedded payload against source. Local WebKit exercised typing,
+selection, a checkbox, a chat editor and both button and form submission.
+The unsigned installer candidate remains local.
+
 # Local build 48
 
 Universal installer 0.4.0 build 48 embeds Executor 1.1.0 and Safari companion
