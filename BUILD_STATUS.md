@@ -1,3 +1,17 @@
+# Local build 52
+
+Installer 0.4.0 build 52 packages Executor 1.1.0 and Safari companion 0.1.26
+(native build 1.1.26). Public research in a paired profile now includes search
+queries, rendered result links and verification of the source's final URL.
+
+- Source commit `1bcb78cc87d861945f45c7978aae7d0e87d1c7fa`
+- Equivalent private GitHub commit `70497ccdc3480772062de87fb819538bb9d4fdfb`
+- Archive SHA-256 `94b71f743d6e939f2e0ca20fe5cda70f6be22d4c583ee7fbcc24926d265e9889`
+- Payload SHA-256 `617e3a1f3ccd670162b82ac0e364f8e319739f9832a66076498aa2f2bd0fcdb6`
+
+Verified the embedded runtime and Safari resources against the canonical source.
+The unsigned archive remains local.
+
 # Local build 51
 
 Installer 0.4.0 build 51 packages Executor 1.1.0 and Safari companion 0.1.25
