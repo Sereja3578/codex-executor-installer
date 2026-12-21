@@ -1,3 +1,17 @@
+# Local build 50
+
+Universal installer 0.4.0 build 50 embeds Executor 1.1.0 and Safari
+companion 0.1.24 (native build 1.1.24). The paired profile lists
+permitted ordinary tabs for background work or intentional selection.
+
+- Source commit `694800b29b62edeb7826aee9b03652d9404ebd1f`
+- Equivalent private GitHub commit `9b5f4b8fbae2140bd1ce7e6c19f788158b76c535`
+- Archive SHA-256 `eb1c5195108117aed9a9bff74d1933b8df98c801e483acdcdd3b84cb6189d57c`
+- Payload SHA-256 `c24e6cd4c851fb64b1bf68b46980a7cc6f1ad2a78c0585108a442e99bec500e4`
+
+Verified embedded runtime and companion against source. The archive remains
+an unsigned local installer candidate.
+
 # Local build 49
 
 Universal installer 0.4.0 build 49 embeds Executor 1.1.0 with background Safari
