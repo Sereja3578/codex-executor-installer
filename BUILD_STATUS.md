@@ -1,3 +1,12 @@
+# Local build 55
+
+Installer 0.4.0 build 55 embeds Executor 1.1.0 with stage risk validation for Adaptive routing, working quota sampling and the current browser bridges. Verified the bundled file inventory and hashes against canonical source.
+
+- Source revision `d1e900be85bf0c09e9b86aece832f8766b9d2042`
+- Equivalent private GitHub revision `9afc843f0922151e79f68a74f0a2afc45225226b`
+- Archive SHA-256 `4059a213305d88e112c4820a911b0e320fede8403dbd21407efe9998c32d48d7`
+- Payload SHA-256 `8dbf937d98d4528bc66407f488fa27bef016684c88e78ba9ac87e5e15e8ebe00`
+
 # Local build 54
 
 Installer 0.4.0 build 54 packages Executor 1.1.0 with background Safari form diagnostics, weekly quota recovery and continued controller monitoring after opening a task card.
