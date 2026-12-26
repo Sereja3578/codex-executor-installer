@@ -239,3 +239,7 @@ Real CLI test through local MCP socket: run (recorded locally) asked a question,
 Limitations: fresh model-visible reply tool discovery in ChatGPT requires Refresh tools; the strict installer remote tools_list receipt remains incomplete, so no all-18-gates installation claim. Controller relay trusts the controlling agent and explicitly does not attest independent human origin or protect against a hostile same-UID full-access worker. Verified-host mode remains fail-closed without such a channel. Existing project/author approvals and external-action consent still apply.
 
 Unsigned/unnotarized local candidate. No clean Mac/VM verification, package upload, release publication or visibility changes. dist archive is ignored and not pushed. Public repository contains installer source/provenance only.
+
+## Local candidate with APFS restore verification
+
+Embedded source revision `52affe07c3a1a966c7f00d6ad5629f5d53ea771c`. Archive SHA-256 `d98f5f589d05f8b70a5dc748088b4eae676611ecfc440e7ff9ba27baccae1704`. The local payload test verified the allowlist and file hashes against the canonical source. The arm64 and x86_64 candidate includes the existing browser companions.
